@@ -1,0 +1,28 @@
+<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+  <application>
+    <!-- Une entrée du lanceur par icône, une seule active à la fois. Sans android:icon, l'alias prend celle de l'app.
+         plugins/withAppIcons retire l'entrée du lanceur de MainActivity, qui ferait doublon. -->
+    <activity-alias
+      android:name="${applicationId}.IconColor"
+      android:targetActivity="${applicationId}.MainActivity"
+      android:enabled="true"
+      android:exported="true">
+      <intent-filter>
+        <action android:name="android.intent.action.MAIN" />
+        <category android:name="android.intent.category.LAUNCHER" />
+      </intent-filter>
+    </activity-alias>
+    <activity-alias
+      android:name="${applicationId}.IconWhite"
+      android:targetActivity="${applicationId}.MainActivity"
+      android:icon="@mipmap/ic_launcher_white"
+      android:roundIcon="@mipmap/ic_launcher_white"
+      android:enabled="false"
+      android:exported="true">
+      <intent-filter>
+        <action android:name="android.intent.action.MAIN" />
+        <category android:name="android.intent.category.LAUNCHER" />
+      </intent-filter>
+    </activity-alias>
+  </application>
+</manifest>

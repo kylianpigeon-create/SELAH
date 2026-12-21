@@ -1,0 +1,57 @@
+import { Platform, type TextStyle, type ViewStyle } from 'react-native';
+
+/** Jetons de KP KIT (Figma SELAH, page DESIGN SYSTEM). */
+export const color = {
+  canvas: '#F7F7F9',
+  surface: '#FFFFFF',
+  subtle: '#F3F4F6',
+  tile: '#ECEDF1',
+  inverse: '#111827',
+  text: '#111827',
+  secondary: '#6B7280',
+  onInverse: '#FFFFFF',
+  hairline: '#E5E7EB',
+  strong: '#D1D5DB',
+  success: '#16A34A',
+  successBg: '#DCFCE7',
+  danger: '#EF4444',
+} as const;
+
+export const space = { xs: 4, sm: 8, md: 12, lg: 16, xl: 24, xxl: 32 } as const;
+
+/** Rayons concentriques : carte 20 (filet 1 + marge 10) → 10 ; barre 16 (filet 1 + marge 5) → 10. */
+export const radius = { md: 10, lg: 16, xl: 20, full: 9999 } as const;
+
+const inter = { regular: 'Inter_400Regular', medium: 'Inter_500Medium', semibold: 'Inter_600SemiBold' };
+
+const base: TextStyle = { color: color.text, ...(Platform.OS === 'android' ? { includeFontPadding: false } : null) };
+const style = (fontFamily: string, fontSize: number, lineHeight: number, tracking = 0): TextStyle => ({
+  ...base,
+  fontFamily,
+  fontSize,
+  lineHeight,
+  letterSpacing: fontSize * tracking,
+});
+
+export const type = {
+  display: style(inter.semibold, 28, 34, -0.02),
+  page: style(inter.semibold, 24, 30, -0.02),
+  card: style(inter.semibold, 17, 22, -0.01),
+  label: style(inter.medium, 16, 22, -0.005),
+  body: style(inter.regular, 16, 24),
+  detail: style(inter.regular, 14, 20),
+  detailStrong: style(inter.medium, 14, 20),
+  micro: style(inter.medium, 12, 16),
+  verse: style('Lora_400Regular', 19, 32),
+  excerpt: style('Lora_400Regular', 17, 28),
+} as const;
+
+export type TypeName = keyof typeof type;
+
+export const shadow = {
+  pill: { boxShadow: '0 1px 2px rgba(15,23,42,0.05), 0 2px 8px rgba(15,23,42,0.04)' },
+  card: { boxShadow: '0 1px 2px rgba(15,23,42,0.04), 0 4px 12px rgba(15,23,42,0.035)' },
+  elevated: { boxShadow: '0 2px 6px rgba(15,23,42,0.05), 0 12px 32px rgba(15,23,42,0.08)' },
+} satisfies Record<string, ViewStyle>;
+
+export const TAB_BAR_HEIGHT = 64;

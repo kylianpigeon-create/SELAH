@@ -1,0 +1,22 @@
+{
+  "extends": "expo/tsconfig.base",
+  "compilerOptions": {
+    "strict": true,
+    "noUncheckedIndexedAccess": false,
+    "paths": {
+      "@/*": [
+        "./src/*"
+      ]
+    }
+  },
+  "include": [
+    "src",
+    "**/*.d.ts"
+  ],
+  "exclude": [
+    "node_modules",
+    "motion-demo",
+    "android",
+    "ios"
+  ]
+}

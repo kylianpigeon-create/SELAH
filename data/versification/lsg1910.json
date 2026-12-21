@@ -1,0 +1,21 @@
+{
+  "note": "Numérotation de référence = numérotation anglaise courante (doxologie de Romains en 16.25-27). Relevé le 2026-12-21 en comparant les deux sources verset par verset.",
+  "linear": [["EXO",7,8],["LEV",5,6],["NUM",29,30],["1SA",23,24],["2CH",13,14],["JOB",38,41],["ECC",4,5],["ECC",11,12],["SNG",6,7],["ISA",8,9],["EZK",20,21],["HOS",1,2],["HOS",11,12],["JON",1,2],["MIC",4,5],["NAM",1,2]],
+  "explicit": {
+    "1SA 20:43":["1SA",20,42,20,42],
+    "1KI 22:44":["1KI",22,43,22,43],
+    "JOB 34:36":["JOB",34,36,34,37],
+    "PSA 13:6":["PSA",13,5,13,6],
+    "ISA 63:19":["ISA",63,19,64,1],
+    "MRK 9:51":["MRK",9,50,9,50],
+    "MRK 10:53":["MRK",10,52,10,52],
+    "ACT 19:40":["ACT",19,40,19,41],
+    "2CO 13:12":["2CO",13,12,13,13],
+    "2CO 13:13":["2CO",13,14,13,14],
+    "3JN 1:15":["3JN",1,14,1,14],
+    "REV 12:18":["REV",13,1,13,1]
+  },
+  "shift": [["1KI",22,45,54,-1],["ISA",64,1,11,1]],
+  "psalmsWithTwoTitleVerses": [51,52,54,60],
+  "psalmsWithOneTitleVerse": "déduit : un verset de plus que la référence, plus le psaume 13"
+}
