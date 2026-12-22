@@ -3,7 +3,7 @@ import { StyleSheet, Text, View } from 'react-native';
 import type { VerseRow } from '@/database/content';
 import { color, space, type } from '@/theme';
 
-type Run = { verse: number | null; text: string };
+type Run = { verse: number | null; text: string; row: VerseRow };
 type Block = { kind: 'prose' | 'line' | 'indented' | 'title'; gap: boolean; verses: number; runs: Run[] };
 
 const KIND: Record<string, Block['kind']> = { q1: 'line', q2: 'indented', q3: 'indented', d: 'title' };
@@ -25,9 +25,9 @@ export function toBlocks(rows: VerseRow[]): Block[] {
         const kind = KIND[style] ?? 'prose';
         const poem = kind === 'line' || kind === 'indented';
         const lastPoem = last && (last.kind === 'line' || last.kind === 'indented');
-        blocks.push({ kind, gap: blocks.length > 0 && !(poem && lastPoem && verse === null), verses: 1, runs: [{ verse, text }] });
+        blocks.push({ kind, gap: blocks.length > 0 && !(poem && lastPoem && verse === null), verses: 1, runs: [{ verse, text, row }] });
       } else {
-        last.runs.push({ verse, text });
+        last.runs.push({ verse, text, row });
         if (i === 0) last.verses += 1;
       }
     });
@@ -36,29 +36,29 @@ export function toBlocks(rows: VerseRow[]): Block[] {
 }
 
 /** Texte biblique, toujours en Lora. Rien d'autre dans l'app n'utilise cette police. */
-export const BibleText = memo(function BibleText({ rows, label, excerpt = false, lines }: { rows: VerseRow[]; label: string; excerpt?: boolean; lines?: number }) {
-  const base = excerpt ? type.excerpt : type.verse;
+export const BibleText = memo(function BibleText({ rows, label, focus, onFocus }: { rows: VerseRow[]; label: string; /** Verset mis en avant : les autres passent en gris. */ focus?: number; onFocus?: (y: number) => void }) {
+  const here = (r: Run) => focus !== undefined && r.row.start <= focus && r.row.end >= focus;
+  const blocks = toBlocks(rows);
+  const first = blocks.findIndex((b) => b.runs.some(here));
   const runs = (list: Run[]) =>
     list.map((r, i) => (
-      <Text key={i}>
+      <Text key={i} style={focus !== undefined && !here(r) ? s.quiet : null}>
         {i > 0 ? ' ' : ''}
         {r.verse ? <Text style={s.number}>{r.verse}{'\u00A0'}</Text> : null}
         {r.text}
       </Text>
     ));
-  if (excerpt) {
-    return <Text accessibilityLabel={`${label}. ${rows.map((r) => r.text).join(' ')}`} numberOfLines={lines} style={base}>{runs(rows.map((r) => ({ verse: r.verse || null, text: r.text })))}</Text>;
-  }
   return (
     <View accessibilityLabel={label}>
-      {toBlocks(rows).map((b, i) => (
-        <Text key={i} selectable style={[base, b.gap && s.gap, b.kind === 'indented' && s.indented, b.kind === 'title' && s.title]}>{runs(b.runs)}</Text>
+      {blocks.map((b, i) => (
+        <Text key={i} selectable onLayout={i === first ? (e) => onFocus?.(e.nativeEvent.layout.y) : undefined} style={[type.verse, b.gap && s.gap, b.kind === 'indented' && s.indented, b.kind === 'title' && s.title]}>{runs(b.runs)}</Text>
       ))}
     </View>
   );
 });
 
 const s = StyleSheet.create({
+  quiet: { color: color.secondary },
   number: { fontFamily: 'Inter_500Medium', fontSize: 11, color: color.secondary },
   gap: { marginTop: space.md },
   indented: { paddingLeft: space.lg },

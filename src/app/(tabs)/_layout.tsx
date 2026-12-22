@@ -33,7 +33,6 @@ export default function Layout() {
       <Tabs.Screen name="index" />
       <Tabs.Screen name="discover" />
       <Tabs.Screen name="favorites" />
-      <Tabs.Screen name="journey" />
     </Tabs>
   );
 }

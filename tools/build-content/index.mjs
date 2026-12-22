@@ -5,6 +5,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { DatabaseSync } from 'node:sqlite';
 import { fileURLToPath } from 'node:url';
+import { cleanNcl, numberNcl } from './ncl.mjs';
 import { parseUsfm } from './usfm.mjs';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..');
@@ -12,9 +13,11 @@ const at = (...p) => path.join(ROOT, ...p);
 const RELEASE = process.argv.includes('--release');
 const fail = (m) => { throw new Error(m); };
 
+const PUBLIC_DOMAIN = { license: 'Public domain' };
 const TRANSLATIONS = [
-  { id: 'lsg1910', lang: 'fr', name: 'Louis Segond 1910', dir: 'fraLSG', date: '2026-12-08', sha: '8099c448e9595dca7271ac6ec808bd19156b5a31e252bf753293a0e5d4ac1f3e' },
-  { id: 'web', lang: 'en', name: 'World English Bible', dir: 'engwebp', date: '2026-12-21', sha: 'f82ddd3c69b25c72da7c9a43648901852a9c9967d682c90ec6ba36366c241e7e' },
+  { id: 'lsg1910', lang: 'fr', name: 'Louis Segond 1910', dir: 'fraLSG', date: '2026-12-08', sha: '8099c448e9595dca7271ac6ec808bd19156b5a31e252bf753293a0e5d4ac1f3e', ...PUBLIC_DOMAIN },
+  { id: 'ncl', lang: 'fr', name: 'Néo-Crampon Libre', dir: 'francl', date: '2026-12-08', sha: '8236830580a29bfb40a4e554786fda497a59afcd8cff9aa26b35ab16da82acb3', license: 'CC BY-SA 4.0', licenseUrl: 'https://creativecommons.org/licenses/by-sa/4.0/' },
+  { id: 'web', lang: 'en', name: 'World English Bible', dir: 'engwebp', date: '2026-12-21', sha: 'f82ddd3c69b25c72da7c9a43648901852a9c9967d682c90ec6ba36366c241e7e', ...PUBLIC_DOMAIN },
 ];
 
 const books = fs.readFileSync(at('data/books.psv'), 'utf8').trim().split('\n').map((l, i) => {
@@ -82,6 +85,13 @@ for (const code in lsg) for (const v of lsg[code]) {
   v.end = vid(code, v.chapter, n + (v.last - v.verse));
 }
 
+// Titre de psaume imprimé au début du verset 1 : marqué « d » pour ne pas passer pour le verset. Le psaume 119 n'a pas de titre en français.
+for (const v of lsg.PSA) if (v.start % 1000 === 0 && v.end % 1000 > 0 && v.chapter !== 119 && v.segments.length > 1) v.segments[0].style = 'd';
+
+const nclRules = JSON.parse(fs.readFileSync(at('data/versification/ncl.json'), 'utf8'));
+cleanNcl(data.ncl.verses, nclRules);
+numberNcl(data.ncl.verses, lsg, nclRules, vid);
+
 // ---- Structure canonique et contrôles ----
 const canonical = new Set();
 for (const id of ['web', 'lsg1910']) for (const code in data[id].verses) for (const v of data[id].verses[code]) {
@@ -100,7 +110,7 @@ for (const t of TRANSLATIONS) {
   for (const list of Object.values(data[t.id].verses)) for (const v of list) for (let i = v.start; i <= v.end; i++) covered.add(i);
   const missing = all.filter((i) => i % 1000 && !covered.has(i));
   // Versets que la WEB laisse vides, car absents des plus anciens manuscrits.
-  const allowed = t.id === 'web' ? [42017036, 44008037, 44015034, 44024007] : [];
+  const allowed = { web: [42017036, 44008037, 44015034, 44024007], ncl: nclRules.absent }[t.id] ?? [];
   const bad = missing.filter((i) => !allowed.includes(i));
   if (bad.length) fail(`${t.id} : ${bad.length} versets sans texte (${bad.slice(0, 5)})`);
 }
@@ -152,6 +162,28 @@ for (const b of books) {
   }
 }
 generated.sort((a, b) => a.start - b.start);
+
+// ---- Versets proposés un par un ----
+const picks = [];
+for (const line of fs.readFileSync(at('data/verses.txt'), 'utf8').split('\n')) {
+  if (!line || line.startsWith('#')) continue;
+  const [code, ...refs] = line.split(' ');
+  if (!bookId[code]) fail(`Livre inconnu : ${code}`);
+  for (const ref of refs) {
+    const [chapter, verse] = ref.split(':').map(Number);
+    const id = vid(code, chapter, verse);
+    if (picks.includes(id)) fail(`Verset proposé deux fois : ${code} ${ref}`);
+    for (const t of TRANSLATIONS) {
+      // Imprimé seul dans chaque traduction ; le titre d'un psaume (verset 0) peut être collé au verset 1.
+      const found = data[t.id].verses[code].filter((v) => v.start <= id && v.end >= id);
+      if (found.length !== 1 || found[0].end !== id || (found[0].start !== id && found[0].start % 1000)) fail(`${t.id} : ${code} ${ref} n'est pas un verset seul`);
+    }
+    picks.push(id);
+  }
+}
+// Ordre mélangé une fois pour toutes : le verset du jour est le même dans l'app, le widget et le fond d'écran.
+const shuffleKey = (id) => createHash('sha256').update(`selah-${id}`).digest('hex');
+picks.sort((a, b) => (shuffleKey(a) < shuffleKey(b) ? -1 : 1));
 generated.forEach((p, i) => { if (i && generated[i - 1].end > p.start) fail(`Passages qui se chevauchent : ${generated[i - 1].id} ${p.id}`); });
 
 // ---- Écriture ----
@@ -163,8 +195,8 @@ db.exec('PRAGMA page_size = 4096; PRAGMA journal_mode = DELETE; PRAGMA foreign_k
 db.exec(fs.readFileSync(at('docs/schema/content.sql'), 'utf8'));
 db.exec('BEGIN');
 const ins = (table, n) => { const s = db.prepare(`INSERT INTO ${table} VALUES (${Array(n).fill('?').join(',')})`); return (...a) => s.run(...a); };
-const I = { t: ins('bible_translations', 8), b: ins('bible_books', 5), n: ins('bible_book_names', 5), c: ins('bible_chapters', 4), v: ins('bible_verses', 3), x: ins('bible_verse_texts', 9), p: ins('passages', 4), pt: ins('passage_titles', 3), k: ins('passage_commentaries', 11), d: ins('discovery_paths', 4), dt: ins('discovery_path_texts', 4), di: ins('discovery_path_items', 3) };
-for (const t of TRANSLATIONS) I.t(t.id, t.lang, t.name, 'Public domain', `https://ebible.org/find/details.php?id=${t.dir}`, `https://ebible.org/Scriptures/${t.dir}_usfm.zip`, t.date, t.sha);
+const I = { t: ins('bible_translations', 8), b: ins('bible_books', 5), n: ins('bible_book_names', 5), c: ins('bible_chapters', 4), v: ins('bible_verses', 3), x: ins('bible_verse_texts', 9), p: ins('passages', 4), pt: ins('passage_titles', 3), k: ins('passage_commentaries', 11), d: ins('discovery_paths', 4), dt: ins('discovery_path_texts', 4), di: ins('discovery_path_items', 3), dv: ins('daily_verses', 2) };
+for (const t of TRANSLATIONS) I.t(t.id, t.lang, t.name, t.license, t.licenseUrl ?? `https://ebible.org/find/details.php?id=${t.dir}`, `https://ebible.org/Scriptures/${t.dir}_usfm.zip`, t.date, t.sha);
 for (const b of books) {
   I.b(b.id, b.code, b.testament, b.section, [...chapters.keys()].filter((c) => Math.floor(c / 1000) === b.id).length);
   I.n(b.id, 'fr', data.lsg1910.names[b.code].name, b.abbr, b.fr);
@@ -182,6 +214,8 @@ for (const t of TRANSLATIONS) {
   }
 }
 for (const p of generated) { I.p(p.id, p.start, p.end, 'generated'); if (p.title) I.pt(p.id, 'fr', p.title); }
+
+picks.forEach((id, i) => I.dv(i, id));
 
 let drafts = 0;
 const seen = new Set();
@@ -205,7 +239,7 @@ for (const f of fs.readdirSync(dir).filter((f) => f.endsWith('.json')).sort()) {
   });
 }
 if (drafts && RELEASE) fail(`${drafts} commentaires sans relecteur : publication refusée`);
-const version = createHash('sha256').update(JSON.stringify([generated, all.length, fs.readdirSync(dir).map((f) => fs.readFileSync(`${dir}/${f}`, 'utf8')), fs.readFileSync(at('data/books.psv'), 'utf8'), fs.readFileSync(at('tools/build-content/index.mjs'), 'utf8')])).digest('hex').slice(0, 8);
+const version = createHash('sha256').update(JSON.stringify([generated, all.length, fs.readdirSync(dir).map((f) => fs.readFileSync(`${dir}/${f}`, 'utf8')), fs.readFileSync(at('data/books.psv'), 'utf8'), ['tools/build-content/index.mjs', 'tools/build-content/ncl.mjs', 'data/versification/ncl.json', 'data/verses.txt', 'docs/schema/content.sql'].map((f) => fs.readFileSync(at(f), 'utf8'))])).digest('hex').slice(0, 8);
 db.exec('COMMIT; VACUUM; ANALYZE;');
 const bad = db.prepare('PRAGMA foreign_key_check').all();
 if (bad.length) fail('Clés étrangères incohérentes');
@@ -213,4 +247,4 @@ db.close();
 fs.mkdirSync(at('src/database'), { recursive: true });
 fs.writeFileSync(at('src/database/contentVersion.ts'), `// Généré par tools/build-content.\nexport const CONTENT_VERSION = '${version}';\n`);
 const sizes = generated.map((p) => p.end - p.start + 1);
-console.log(`content.db ${(fs.statSync(file).size / 1e6).toFixed(1)} Mo · ${all.length} versets · ${generated.length} passages générés (max ${Math.max(...sizes.filter((s) => s < 900))}) · ${seen.size} rédigés dont ${drafts} brouillons · version ${version}`);
+console.log(`content.db ${(fs.statSync(file).size / 1e6).toFixed(1)} Mo · ${all.length} versets · ${generated.length} passages générés (max ${Math.max(...sizes.filter((s) => s < 900))}) · ${seen.size} rédigés dont ${drafts} brouillons · ${picks.length} versets proposés · version ${version}`);

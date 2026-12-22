@@ -7,8 +7,8 @@ import type { Lang } from '@/domain/types';
 const phoneLang = (): Lang => (getLocales()[0]?.languageCode === 'fr' ? 'fr' : 'en');
 
 const initial: Settings = {
-  mode: 'stories', supportLevel: 'guided', appLang: phoneLang(), translationId: phoneLang() === 'fr' ? 'lsg1910' : 'web',
-  slotTimes: ['07:30'], remindersEnabled: false, onboardedAt: null,
+  appLang: phoneLang(), translationId: phoneLang() === 'fr' ? 'lsg1910' : 'web',
+  reminderTime: '07:30', remindersEnabled: false,
 };
 
 type AppStore = {

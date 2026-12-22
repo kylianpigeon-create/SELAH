@@ -10,19 +10,17 @@ Notifications.setNotificationHandler({
 
 export const isAllowed = async () => (await Notifications.getPermissionsAsync()).granted;
 
-/** Un rappel quotidien par créneau, au texte générique : rien à reprogrammer chaque jour. */
+/** Un rappel quotidien, au texte générique : rien à reprogrammer chaque jour. */
 export async function syncReminders() {
-  const { remindersEnabled, slotTimes, appLang } = useApp.getState().settings;
+  const { remindersEnabled, reminderTime, appLang } = useApp.getState().settings;
   await Notifications.cancelAllScheduledNotificationsAsync();
   if (!remindersEnabled || !(await isAllowed())) return;
   const t = dictionary(appLang).notification;
   await createChannel();
-  for (const time of slotTimes) {
-    await Notifications.scheduleNotificationAsync({
-      content: { title: t.title, body: t.body },
-      trigger: { type: Notifications.SchedulableTriggerInputTypes.DAILY, hour: Number(time.slice(0, 2)), minute: Number(time.slice(3, 5)), channelId: CHANNEL },
-    });
-  }
+  await Notifications.scheduleNotificationAsync({
+    content: { title: t.title, body: t.body },
+    trigger: { type: Notifications.SchedulableTriggerInputTypes.DAILY, hour: Number(reminderTime.slice(0, 2)), minute: Number(reminderTime.slice(3, 5)), channelId: CHANNEL },
+  });
 }
 
 const createChannel = () =>

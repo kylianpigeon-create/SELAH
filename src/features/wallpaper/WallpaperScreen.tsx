@@ -56,8 +56,8 @@ export function WallpaperScreen() {
   });
   const restore = () => run(async () => {
     if (!status) return;
-    const { entries, replaced, ...look } = status;
-    await saveWallpaper(look, upcomingVerses(entries));
+    const { entries: _, replaced, ...look } = status;
+    await saveWallpaper(look, upcomingVerses());
     read();
     show({ text: w.done, mark: 'check' });
   });

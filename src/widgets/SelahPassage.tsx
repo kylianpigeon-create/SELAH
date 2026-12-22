@@ -6,7 +6,7 @@ export type PassageWidgetProps = { label: string; reference: string; title: stri
 
 /**
  * Exécuté hors de l'app par le système : aucune variable du module ni hook ici, seulement les props.
- * « Ton passage » et non « Aujourd'hui » : Android ne rafraîchit le widget qu'à l'ouverture de l'app.
+ * « Ton verset » et non « Verset du jour » : Android ne rafraîchit le widget qu'à l'ouverture de l'app.
  */
 const PassageWidget = (props: PassageWidgetProps, environment: WidgetEnvironment) => {
   'widget';

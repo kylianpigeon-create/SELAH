@@ -21,7 +21,9 @@ Enregistrer « Psaume 3.2 » comme favori donnerait donc un autre texte après u
 
 **Solution** : chaque verset a un identifiant canonique, `livre × 1 000 000 + chapitre × 1 000 + verset`, fondé sur la numérotation anglaise courante. Le verset `0` désigne le titre d'un psaume. Chaque traduction garde sa propre numérotation pour l'affichage et la relie à cet identifiant. Passages, favoris et historique ne stockent que des identifiants canoniques.
 
-Les correspondances de la Segond sont dans `data/versification/lsg1910.json`. Le build échoue si un verset n'a pas d'équivalent. Quatre versets sont vides dans la World English Bible, car absents des plus anciens manuscrits : Luc 17.36, Actes 8.37, 15.34 et 24.7.
+Les correspondances de la Segond sont dans `data/versification/lsg1910.json`. Celles de la Néo-Crampon, dans `data/versification/ncl.json`, partent de la numérotation imprimée de la Segond et ne déclarent que les écarts : Malachie 4.1 y est 3.19, par exemple. Le build échoue si un verset n'a pas d'équivalent. Quatre versets sont vides dans la World English Bible, car absents des plus anciens manuscrits : Luc 17.36, Actes 8.37, 15.34 et 24.7. La Néo-Crampon n'a pas Josué 21.36-37.
+
+Une référence n'est réduite au chapitre (« Malachie 3 ») que si tout le chapitre imprimé dans la traduction est présent.
 
 ## content.db
 
@@ -33,6 +35,7 @@ erDiagram
   bible_translations ||--o{ bible_verse_texts : fournit
   bible_verses ||--o{ bible_verse_texts : "imprimé comme"
   bible_verses ||--o{ passages : délimite
+  bible_verses ||--o| daily_verses : "proposé seul"
   passages ||--o{ passage_commentaries : "expliqué par"
   discovery_paths ||--o{ discovery_path_texts : "présenté par"
   discovery_paths ||--o{ discovery_path_items : ordonne
@@ -45,7 +48,8 @@ erDiagram
 | `bible_books`, `bible_book_names` | Les 66 livres et leurs noms par langue |
 | `bible_chapters`, `bible_verses` | Structure canonique, indépendante des traductions |
 | `bible_verse_texts` | Texte et numérotation affichée, par traduction |
-| `passages` | Plage de lecture cohérente, découpée automatiquement ou rédigée |
+| `daily_verses` | Versets proposés un par un, dans un ordre mélangé et fixe |
+| `passages` | Plage de lecture cohérente, découpée automatiquement ou rédigée. Sert à « Lire autour » |
 | `passage_titles` | Titre d'un passage par langue : intertitre de la source, ou titre rédigé |
 | `passage_commentaries` | Contexte, explication, idée essentielle, histoire, théologie. `status` vaut `draft` tant que personne n'a relu |
 | `discovery_paths` et tables liées | Thèmes, grandes histoires et parcours guidés |
@@ -56,13 +60,15 @@ Par rapport à la liste de la vision, j'ajoute `bible_book_names`, `passages`, `
 
 | Table | Rôle |
 |---|---|
-| `settings` | Une seule ligne : mode, accompagnement, langue de l'app, traduction, heures, rappels |
+| `settings` | Une seule ligne : langue de l'app, traduction, heure du rappel. `mode`, `support_level` et `onboarded_at` ne servent plus |
 | `mode_states` | Un état par mode, conservé quand on en change |
 | `discoveries` | Passage proposé pour chaque jour et créneau |
 | `reading_events` | Historique des lectures |
-| `favorites` | Passages gardés, sans lien avec l'historique |
-| `passage_views` | Derniers passages ouverts |
+| `favorites` | Versets gardés. Les plus anciens peuvent couvrir tout un passage |
+| `passage_views` | Versets déjà vus, pour ne pas les retirer aussitôt |
 | `path_enrollments` | Parcours commencés et terminés |
+
+Depuis le 22 décembre 2026, `mode_states`, `discoveries`, `reading_events` et `path_enrollments` ne sont plus ni lues ni écrites. Elles restent en place pour ne pas effacer l'historique des personnes qui ont déjà l'app.
 
 Il n'y a pas de clé étrangère entre les deux bases : une mise à jour du contenu ne peut pas casser un favori. Les notes personnelles (V2) seront ajoutées par une migration.
 
@@ -80,26 +86,6 @@ ORDER BY position;
 ```
 
 Cette forme retrouve aussi les versets fusionnés. Sur environ 31 000 versets par traduction, elle prend 1,3 ms sur un Mac. À mesurer sur un téléphone d'entrée de gamme.
-
-Lu et favori, indépendamment :
-
-```sql
-SELECT
-  EXISTS (SELECT 1 FROM favorites
-          WHERE verse_start_id = :start AND verse_end_id = :end AND deleted_at IS NULL) AS is_favorite,
-  EXISTS (SELECT 1 FROM reading_events
-          WHERE verse_start_id <= :start AND verse_end_id >= :end AND deleted_at IS NULL) AS is_read;
-```
-
-## Calculer la progression sans tromper
-
-Rien n'est stocké : tout se déduit de `reading_events`, dans une fonction du domaine.
-
-- **Passages découverts** : plages distinctes lues.
-- **Chapitre lu** : tous ses versets sont couverts par l'union des lectures. Le titre (verset 0) ne compte pas.
-- **Livre exploré** : au moins un passage lu. On affiche « 3 chapitres lus sur 28 », jamais « terminé » avant que tous le soient.
-- **Parcours terminé** : tous ses passages ont été lus.
-- Aucune série de jours n'est calculée ni stockée.
 
 ## Migrations
 

@@ -31,7 +31,7 @@ export function PlaceVerseScreen() {
   const { photo, source } = useLocalSearchParams<{ photo?: string; source?: Look['source'] }>();
   const [start] = useState(() => {
     const status = readWallpaper();
-    const entries = upcomingVerses(status?.entries);
+    const entries = upcomingVerses();
     const { entries: _, replaced: __, ...saved } = status ?? { ...firstLook(photo ?? '', source ?? 'selah'), entries: [], replaced: false };
     return { entries, look: { ...saved, ...(photo ? { photo, source: source ?? 'photo' } : null) } as Look };
   });

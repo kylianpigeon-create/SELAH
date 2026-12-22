@@ -6,7 +6,7 @@ import { Button, Txt } from '@/components/ui';
 import { VerseCard, type CardBackground } from '@/components/VerseCard';
 import * as content from '@/database/content';
 import { CARD, CARD_WIDTH, cardText, type CardFormat } from '@/domain/verseCard';
-import type { PassageRef } from '@/domain/types';
+import type { Range } from '@/domain/types';
 import { useLang, useT } from '@/i18n';
 import { Press } from '@/motion/Press';
 import { Swap } from '@/motion/Swap';
@@ -14,17 +14,16 @@ import { CAPTURE_WIDTH, shareCard } from '@/services/shareCard';
 import { useApp } from '@/stores/app';
 import { color, radius, shadow, space } from '@/theme';
 
-const TEXT_LIMIT = 700;
 const PREVIEW_HEIGHT = 336;
 const pause = (ms: number) => new Promise((done) => setTimeout(done, ms));
 
-export function ShareScreen({ passage }: { passage: PassageRef }) {
+export function ShareScreen({ range }: { range: Range }) {
   const t = useT();
   const lang = useLang();
   const translationId = useApp((x) => x.settings.translationId);
-  const translation = content.translations().find((x) => x.id === translationId)?.name ?? '';
+  const translation = content.credit(translationId, 'card');
   const [rows] = useState(() => {
-    const all = content.verses(passage, translationId);
+    const all = content.verses(range, translationId);
     const numbered = all.filter((r) => r.verse > 0);
     return numbered.length ? numbered : all;
   });
@@ -56,9 +55,7 @@ export function ShareScreen({ passage }: { passage: PassageRef }) {
     setBusy(false);
   };
   const shareText = () => {
-    const full = content.verses(passage, translationId).map((r) => r.text).join(' ');
-    const cut = full.length > TEXT_LIMIT ? `${full.slice(0, full.lastIndexOf(' ', TEXT_LIMIT))}…` : full;
-    Share.share({ message: `${cut}\n\n${content.reference(passage, translationId, lang)}, ${translation}` }).catch(() => {});
+    Share.share({ message: `${text}\n\n${reference}, ${content.credit(translationId, 'text')}` }).catch(() => {});
   };
 
   return (

@@ -10,6 +10,7 @@ export const CARD_PADDING_X = 32;
 export const CARD_LINE_HEIGHT = 1.45;
 /** Hauteur du pied (référence et traduction) et écart minimal avec le verset. */
 const FOOTER = 38 + 24;
+export const CREDIT_LINE = 16;
 const MAX_SIZE = 30;
 const MIN_SIZE = 14;
 /** Largeur moyenne d'un caractère de Lora, en fraction de la taille. Un peu large : mieux vaut un texte plus petit que coupé. */
@@ -32,8 +33,8 @@ export function countLines(text: string, perLine: number): number {
 }
 
 /** Plus grande taille à laquelle le verset tient entier dans la carte. */
-export function verseSize(text: string, format: CardFormat): number {
-  const room = CARD[format].height - 2 * CARD[format].paddingY - FOOTER;
+export function verseSize(text: string, format: CardFormat, creditLines = 1): number {
+  const room = CARD[format].height - 2 * CARD[format].paddingY - FOOTER - (creditLines - 1) * CREDIT_LINE;
   const width = CARD_WIDTH - 2 * CARD_PADDING_X;
   for (let size = MAX_SIZE; size > MIN_SIZE; size -= 0.5) {
     if (countLines(text, width / (size * CHARACTER)) * size * CARD_LINE_HEIGHT <= room) return size;

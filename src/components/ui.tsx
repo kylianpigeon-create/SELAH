@@ -1,9 +1,7 @@
-import { useEffect, type ReactNode } from 'react';
+import type { ReactNode } from 'react';
 import { StyleSheet, Text, View, type StyleProp, type TextProps, type ViewStyle } from 'react-native';
-import Animated, { useAnimatedStyle, useReducedMotion, useSharedValue } from 'react-native-reanimated';
 import { typeset } from '@/i18n';
 import { Press } from '@/motion/Press';
-import { animateTo } from '@/motion/presets';
 import { DrawnCheck, HeartMark } from '@/motion/marks';
 import { Swap } from '@/motion/Swap';
 import { color, radius, shadow, space, type, type TypeName } from '@/theme';
@@ -62,14 +60,6 @@ export function Card({ children, padding = space.lg, gap = 0, style }: { childre
   return <View style={[s.card, { padding, gap }, style]}>{children}</View>;
 }
 
-export function PressCard({ children, onPress, label, style }: { children: ReactNode; onPress: () => void; label?: string; style?: StyleProp<ViewStyle> }) {
-  return (
-    <Press scaleTo={0.98} onPress={onPress} accessibilityLabel={label} style={[s.card, { padding: space.lg }, style]}>
-      {children}
-    </Press>
-  );
-}
-
 export function SectionTitle({ children }: { children: string }) {
   return <Txt as="card" accessibilityRole="header" style={s.section}>{children}</Txt>;
 }
@@ -105,29 +95,6 @@ export function ListRow({ title, detail, value, onPress }: { title: string; deta
   );
 }
 
-export function Badge({ label, tone = 'neutral' }: { label: string; tone?: 'neutral' | 'success' }) {
-  return (
-    <View style={[s.badge, tone === 'success' && { backgroundColor: color.successBg }]}>
-      <Txt as="micro">{label}</Txt>
-    </View>
-  );
-}
-
-/** Barre de progression : le remplissage suit le ressort « gentle ». */
-export function ProgressBar({ value, label }: { value: number; label?: string }) {
-  const reduced = useReducedMotion();
-  const width = useSharedValue(value);
-  useEffect(() => {
-    width.value = animateTo(value, 'gentle', reduced);
-  }, [value, reduced, width]);
-  const fill = useAnimatedStyle(() => ({ width: `${Math.max(0, Math.min(1, width.value)) * 100}%` }));
-  return (
-    <View style={s.track} accessibilityRole="progressbar" accessibilityLabel={label} accessibilityValue={{ min: 0, max: 100, now: Math.round(value * 100) }}>
-      <Animated.View style={[s.fill, fill]} />
-    </View>
-  );
-}
-
 const s = StyleSheet.create({
   flex: { flex: 1, gap: 2 },
   center: { textAlign: 'center' },
@@ -144,7 +111,4 @@ const s = StyleSheet.create({
   divider: { height: 1, backgroundColor: color.hairline },
   listRow: { minHeight: 52, flexDirection: 'row', alignItems: 'center', gap: space.md, paddingVertical: space.md, paddingHorizontal: space.sm },
   value: { flexShrink: 1, maxWidth: '55%', textAlign: 'right' },
-  badge: { alignSelf: 'flex-start', backgroundColor: color.subtle, borderRadius: radius.full, paddingHorizontal: 10, paddingVertical: 4 },
-  track: { height: 6, borderRadius: radius.full, backgroundColor: color.tile, overflow: 'hidden' },
-  fill: { height: 6, borderRadius: radius.full, backgroundColor: color.inverse },
 });

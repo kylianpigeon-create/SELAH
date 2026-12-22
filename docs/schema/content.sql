@@ -6,7 +6,7 @@
 --   verset 0 = titre d'un psaume (« Psaume de David… »)
 
 CREATE TABLE bible_translations (
-  id            TEXT PRIMARY KEY,            -- 'lsg1910', 'web'
+  id            TEXT PRIMARY KEY,            -- 'lsg1910', 'ncl', 'web'
   lang          TEXT NOT NULL,               -- 'fr', 'en'
   name          TEXT NOT NULL,
   license       TEXT NOT NULL,
@@ -68,7 +68,7 @@ CREATE TABLE bible_verse_texts (
 CREATE UNIQUE INDEX idx_texts_display ON bible_verse_texts (translation_id, book_id, chapter, verse);
 CREATE INDEX idx_texts_canonical ON bible_verse_texts (translation_id, verse_start_id, verse_end_id);
 
--- Unité de lecture : une plage cohérente, jamais un verset isolé par défaut.
+-- Unité de lecture : une plage cohérente. Montre ce qui entoure un verset.
 CREATE TABLE passages (
   id             TEXT PRIMARY KEY,           -- identifiant stable : 'luc-15-fils-perdu'
   verse_start_id INTEGER NOT NULL REFERENCES bible_verses(id),
@@ -78,6 +78,13 @@ CREATE TABLE passages (
 ) STRICT;
 
 CREATE INDEX idx_passages_order ON passages (origin, verse_start_id);
+
+-- Versets proposés un par un, choisis dans data/verses.txt parce qu'ils se comprennent seuls.
+-- position : ordre mélangé, fixe. Le verset du jour est celui du rang « jour modulo nombre de versets ».
+CREATE TABLE daily_verses (
+  position INTEGER PRIMARY KEY,
+  verse_id INTEGER NOT NULL UNIQUE REFERENCES bible_verses(id)
+) STRICT;
 
 -- Titres : intertitres de la source pour les passages générés, rédigés pour les autres.
 CREATE TABLE passage_titles (

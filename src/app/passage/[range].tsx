@@ -1,12 +1,19 @@
 import { Redirect, useLocalSearchParams } from 'expo-router';
-import { passageAt, verses } from '@/database/content';
-import { parseRangeKey } from '@/domain/types';
+import { useEffect } from 'react';
+import { verses } from '@/database/content';
+import { isOneVerse, parseRangeKey } from '@/domain/types';
 import { ReadingScreen } from '@/features/reading/ReadingScreen';
+import { useVerse } from '@/stores/verse';
 
-/** Ouvert depuis l'app ou par le lien du widget : selah://passage/42015011-42015032 */
+/** Ouvert depuis l'app ou par le lien du widget : selah://passage/19023001-19023001. Un verset seul s'affiche sur l'accueil. */
 export default function Route() {
-  const { range, id } = useLocalSearchParams<{ range: string; id?: string }>();
+  const { range, verse } = useLocalSearchParams<{ range: string; verse?: string }>();
   const parsed = parseRangeKey(range);
-  if (!parsed || !verses(parsed, 'lsg1910').length) return <Redirect href="/" />;
-  return <ReadingScreen passage={passageAt(parsed, id)} />;
+  const known = !!parsed && verses(parsed, 'lsg1910').length > 0;
+  const alone = known && isOneVerse(parsed) ? parsed.start : null;
+  useEffect(() => {
+    if (alone) useVerse.getState().open(alone);
+  }, [alone]);
+  if (!known || alone) return <Redirect href="/" />;
+  return <ReadingScreen range={parsed} verse={verse ? Number(verse) : undefined} />;
 }

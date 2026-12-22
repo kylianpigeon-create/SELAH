@@ -23,6 +23,3 @@ export function formatReference({ lang, bookCode, bookName, first, last, whole }
   if (first.chapter !== last.chapter) return `${from}${to}${last.chapter}${sep}${last.verse}`;
   return first.verse === last.verse ? from : `${from}-${last.verse}`;
 }
-
-const WORDS_PER_MINUTE = 180;
-export const readingMinutes = (text: string) => Math.max(1, Math.round(text.split(/\s+/).filter(Boolean).length / WORDS_PER_MINUTE));

@@ -1,10 +1,14 @@
 # SELAH
 
-Application mobile open source pour découvrir la Bible à son rythme, un peu chaque jour, sans connaissance préalable.
+Application mobile open source pour lire la Bible un verset à la fois, sans connaissance préalable. On l'ouvre, on lit le verset du jour, et un bouton en tire un autre au hasard. L'onglet Découvrir permet d'en choisir un : livre, chapitre, verset.
 
-**État** : première version Android. Les 49 commentaires sont des brouillons à relire avant toute publication.
+**État** : première version Android. La sélection de versets (`data/verses.txt`) reste à relire avant toute publication.
 
 Sans compte, sans serveur et sans accès au réseau : la version publiée ne demande pas la permission Internet.
+
+## Versets proposés
+
+`data/verses.txt` contient les versets que l'app peut afficher, choisis parce qu'ils se comprennent seuls. Le reste de la Bible est embarqué et sert à « Lire autour ».
 
 ## Lancer le projet
 
@@ -30,4 +34,4 @@ npm run android
 
 ## Sources
 
-Louis Segond 1910 et World English Bible, domaine public, par [eBible.org](https://ebible.org). Polices Inter et Lora (SIL OFL 1.1), icônes Lucide (ISC). Licences du code et des commentaires à choisir.
+Louis Segond 1910 et World English Bible, domaine public, par [eBible.org](https://ebible.org). Néo-Crampon Libre, © 2022 Fraternité de Tibériade, [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/), par eBible.org : SELAH en retire les notes, les intertitres et les ajouts grecs, et ce texte reste sous cette licence quelle que soit celle du code. Polices Inter et Lora (SIL OFL 1.1), icônes Lucide (ISC). Licences du code et des commentaires à choisir.

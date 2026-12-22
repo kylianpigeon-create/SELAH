@@ -17,6 +17,17 @@ export const color = {
   danger: '#EF4444',
 } as const;
 
+/** Familles du tableau des livres : teintes pâles tirées du paysage SELAH (nuit, sable, braise). Le texte reste en `color.text`. */
+export const family = {
+  law: '#F4E4CD',
+  history: '#D5E5EA',
+  poetry: '#F7DCD0',
+  major: '#DFD5E3',
+  minor: '#ECE5EF',
+  gospels: '#F3C9B1',
+  letters: '#D9E1F1',
+} as const;
+
 export const space = { xs: 4, sm: 8, md: 12, lg: 16, xl: 24, xxl: 32 } as const;
 
 /** Rayons concentriques : carte 20 (filet 1 + marge 10) → 10 ; barre 16 (filet 1 + marge 5) → 10. */

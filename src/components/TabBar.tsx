@@ -9,7 +9,7 @@ import { color, radius, shadow, space, TAB_BAR_HEIGHT } from '@/theme';
 import { Icon, type IconName } from './Icon';
 import { Txt } from './ui';
 
-const ICONS: Record<string, IconName> = { index: 'book', discover: 'compass', favorites: 'heart', journey: 'route' };
+const ICONS: Record<string, IconName> = { index: 'book', discover: 'grid', favorites: 'heart' };
 
 type Props = { index: number; routes: { key: string; name: string }[]; onSelect: (index: number) => void };
 

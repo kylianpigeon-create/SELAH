@@ -1,1 +1,1 @@
-export { DiscoverScreen as default } from '@/features/discover/screens';
+export { BooksScreen as default } from '@/features/discover/screens';

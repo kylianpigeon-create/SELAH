@@ -1,5 +1,5 @@
 import { Image, StyleSheet, Text, View, type StyleProp, type ViewStyle } from 'react-native';
-import { CARD, CARD_LINE_HEIGHT, CARD_PADDING_X, CARD_WIDTH, verseSize, type CardFormat } from '@/domain/verseCard';
+import { CARD, CARD_LINE_HEIGHT, CARD_PADDING_X, CARD_WIDTH, CREDIT_LINE, verseSize, type CardFormat } from '@/domain/verseCard';
 import { color, type } from '@/theme';
 import { Logo } from './Logo';
 
@@ -16,7 +16,7 @@ export function VerseCard({ text, reference, translation, format, background, wi
   const k = width / CARD_WIDTH;
   const onImage = background === 'color';
   const ink = onImage ? color.onInverse : color.text;
-  const size = verseSize(text, format) * k;
+  const size = verseSize(text, format, translation.split('\n').length) * k;
   const { height, paddingY } = CARD[format];
   return (
     <View style={[s.card, { width, height: height * k, paddingHorizontal: CARD_PADDING_X * k, paddingVertical: paddingY * k }, style]}>
@@ -30,7 +30,7 @@ export function VerseCard({ text, reference, translation, format, background, wi
       <View style={[s.foot, { gap: 16 * k }]}>
         <View style={[s.source, { gap: 2 * k }]}>
           <Text allowFontScaling={false} style={[type.detailStrong, { color: ink, fontSize: 14 * k, lineHeight: 20 * k }]}>{reference}</Text>
-          <Text allowFontScaling={false} style={[type.micro, { color: onImage ? ink : color.secondary, fontSize: 12 * k, lineHeight: 16 * k }]}>{translation}</Text>
+          <Text allowFontScaling={false} style={[type.micro, { color: onImage ? ink : color.secondary, fontSize: 12 * k, lineHeight: CREDIT_LINE * k }]}>{translation}</Text>
         </View>
         {onImage ? (
           <Logo width={LOGO_WIDTH * k} />
