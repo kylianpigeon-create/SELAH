@@ -1,7 +1,7 @@
 import { memo } from 'react';
 import { StyleSheet, Text, View } from 'react-native';
 import type { VerseRow } from '@/database/content';
-import { color, family, space, type } from '@/theme';
+import { color, family, font, space, type } from '@/theme';
 
 type Run = { verse: number | null; text: string; row: VerseRow };
 type Block = { kind: 'prose' | 'line' | 'indented' | 'title'; gap: boolean; verses: number; runs: Run[] };
@@ -77,7 +77,7 @@ export const BibleText = memo(function BibleText({ rows, label, focus, onFocus, 
 const s = StyleSheet.create({
   picked: { color: color.text, backgroundColor: family.gospels },
   quiet: { color: color.secondary },
-  number: { fontFamily: 'Inter_500Medium', fontSize: 11, color: color.secondary },
+  number: { fontFamily: font.medium, fontSize: 11, color: color.secondary },
   gap: { marginTop: space.md },
   indented: { paddingLeft: space.lg },
   title: { fontSize: 16, lineHeight: 26, color: color.secondary },

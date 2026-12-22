@@ -1,4 +1,5 @@
 {
-  "platforms": ["android"],
-  "android": { "modules": ["expo.modules.appicon.AppIconModule"] }
+  "platforms": ["android", "apple"],
+  "android": { "modules": ["expo.modules.appicon.AppIconModule"] },
+  "apple": { "modules": ["AppIconModule"] }
 }

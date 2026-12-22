@@ -66,9 +66,9 @@ SELAH/
 │   ├── verses.txt          Versets proposés un par un
 │   └── discovery-paths/    Histoires et commentaires rédigés, plus affichés
 ├── tools/build-content/    Génère assets/db/content.db
-├── modules/app-icon/       Module Android : change l'icône de l'app (un alias de lanceur par icône ; Android retient le choix)
-├── plugins/                Retire l'accès au réseau de la version publiée ; laisse le lanceur aux alias d'icône ; signe la version publiée
-├── scripts/build-apk.sh
+├── modules/app-icon/       Change l'icône de l'app (Android : un alias de lanceur par icône ; iOS : une icône alternative). Le système retient le choix
+├── plugins/                Retire l'accès au réseau de la version publiée ; laisse le lanceur aux alias d'icône ; signe la version publiée ; iOS : ajoute l'icône blanche et retire les notifications à distance
+├── scripts/                build-apk.sh, build-ios.sh
 ├── docs/
 └── tests/
 ```
@@ -134,11 +134,13 @@ L'app envoie au widget le verset du jour, sa référence et son lien. Le widget 
 | | iOS | Android |
 |---|---|---|
 | Mise à jour | Plusieurs jours programmés d'avance (`updateTimeline`) | Uniquement `updateSnapshot` |
-| Conséquence | Change de verset même si l'app reste fermée | Change à l'ouverture de l'app |
+| Conséquence | Change chaque nuit, même si l'app reste fermée, pendant 30 jours | Change à l'ouverture de l'app |
 
 Une tâche de fond peut rafraîchir Android, mais le système ne la lance que s'il y a du réseau et assez de batterie. Elle ne garantit donc rien hors ligne. Constat sur Android avec expo-widgets 58 : la police n'est pas transmise au widget, le texte y est donc dans la police du système et non en Lora.
 
-Le widget Android affiche « Ton verset » plutôt que « Verset du jour », pour rester juste s'il date de la veille.
+Le widget affiche « Ton verset » plutôt que « Verset du jour », pour rester juste s'il date : de la veille sur Android, ou de plus de 30 jours sans ouvrir l'app sur iOS.
+
+Le dessin est écrit deux fois, avec Jetpack Compose (`SelahPassage.tsx`) et SwiftUI (`SelahPassage.ios.tsx`), pour les mêmes données.
 
 ## Rappels
 
@@ -175,6 +177,16 @@ Empreinte SHA-256 du certificat, à comparer avec `apksigner verify --print-cert
 `0c871a1e04e18c7dad8f402731d61b1ce89cb32f7583db2d73e79ef8181b9ce8`
 
 La version 0.1.0 est signée avec la clé de développement : il faut la désinstaller avant d'installer une version suivante.
+
+## Installation sur iPhone
+
+iOS n'installe que des apps signées avec un compte Apple. `npm run build:ipa` construit un `.ipa` sans signature : le télécharger sur un iPhone ne suffit pas.
+
+- **Avec un compte Apple gratuit** : un outil comme AltStore ou Sideloadly signe le fichier et l'installe depuis un ordinateur. La signature expire après 7 jours, puis se renouvelle de la même façon.
+- **Depuis Xcode** : ouvrir `ios/SELAH.xcworkspace`, choisir son équipe pour les cibles `SELAH` et `ExpoWidgetsTarget`, puis lancer sur l'iPhone branché. Même durée de 7 jours avec un compte gratuit.
+- **Pour une installation simple par d'autres personnes** : TestFlight ou l'App Store, avec le programme Apple Developer payant.
+
+L'app et son widget se parlent par un groupe d'app (`group.com.kpstudio.selah`). Si l'outil d'installation change ce nom, le widget peut rester vide ; l'app, elle, fonctionne.
 
 ## Synchronisation future
 

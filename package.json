@@ -6,8 +6,10 @@
   "scripts": {
     "start": "expo start --dev-client",
     "android": "expo run:android",
+    "ios": "expo run:ios",
     "build:content": "node tools/build-content/index.mjs",
     "build:apk": "bash scripts/build-apk.sh",
+    "build:ipa": "bash scripts/build-ios.sh",
     "typecheck": "tsc --noEmit",
     "test": "jest"
   },

@@ -1,7 +1,7 @@
-import { DateTimePickerAndroid } from '@react-native-community/datetimepicker';
+import DateTimePicker, { DateTimePickerAndroid } from '@react-native-community/datetimepicker';
 import { useFocusEffect, useRouter } from 'expo-router';
 import { useCallback, useEffect, useState } from 'react';
-import { AppState, Linking, StyleSheet } from 'react-native';
+import { AppState, Linking, Platform, StyleSheet } from 'react-native';
 import { OptionGroup } from '@/components/choices';
 import { EmptyCard } from '@/components/EmptyCard';
 import { Screen } from '@/components/Screen';
@@ -63,11 +63,14 @@ export function SettingsScreen() {
   );
 }
 
-/** Sélecteur d'heure du téléphone. */
-function pickTime(current: string, lang: Lang, onPick: (time: string) => void) {
-  const value = new Date();
-  value.setHours(Number(current.slice(0, 2)), Number(current.slice(3, 5)), 0, 0);
-  DateTimePickerAndroid.open({ value, mode: 'time', is24Hour: lang === 'fr', onValueChange: (_, date) => onPick(toTime(date.getHours() * 60 + date.getMinutes())) });
+const asDate = (time: string) => new Date(new Date().setHours(Number(time.slice(0, 2)), Number(time.slice(3, 5)), 0, 0));
+
+/** Sélecteur d'heure du téléphone : une fenêtre sur Android, une roulette sous la ligne « Heure » sur iOS. */
+const pickTime = (current: string, lang: Lang, onPick: (time: string) => void) =>
+  DateTimePickerAndroid.open({ value: asDate(current), mode: 'time', is24Hour: lang === 'fr', onValueChange: (_, date) => onPick(toTime(date.getHours() * 60 + date.getMinutes())) });
+
+function TimeWheel({ time, lang, onPick }: { time: string; lang: Lang; onPick: (time: string) => void }) {
+  return <DateTimePicker value={asDate(time)} mode="time" display="spinner" locale={lang === 'fr' ? 'fr-FR' : 'en-US'} themeVariant="light" style={st.wheel} textColor={color.text} onValueChange={(_, date) => onPick(toTime(date.getHours() * 60 + date.getMinutes()))} />;
 }
 
 export function ReminderScreen() {
@@ -77,6 +80,7 @@ export function ReminderScreen() {
   const time = formatTime(reminderTime, lang);
   const show = useToast((x) => x.show);
   const [allowed, setAllowed] = useState(true);
+  const [wheel, setWheel] = useState(false);
   useEffect(() => {
     // Au retour des réglages du téléphone, l'autorisation a pu changer.
     const check = () => isAllowed().then((ok) => { setAllowed(ok); if (ok) return syncReminders(); }).catch((e) => console.warn(e));
@@ -101,7 +105,7 @@ export function ReminderScreen() {
   return (
     <Screen title={t.settings.reminder} back>
       {denied ? <EmptyCard title={t.settings.deniedTitle} text={t.settings.deniedText(time)} action={t.settings.openSystem} onPress={() => Linking.openSettings()} /> : null}
-      <Rows>{[<ListRow key="h" title={t.settings.time} value={time} onPress={() => pickTime(reminderTime, lang, change)} />]}</Rows>
+      <Rows>{[<ListRow key="h" title={t.settings.time} value={time} onPress={() => (Platform.OS === 'ios' ? setWheel(!wheel) : pickTime(reminderTime, lang, change))} />, wheel ? <TimeWheel key="w" time={reminderTime} lang={lang} onPick={change} /> : null]}</Rows>
       {!denied ? <Txt as="detail" tint={color.secondary} style={st.note}>{t.settings.reminderNote}</Txt> : null}
       {remindersEnabled ? <Button kind={denied ? 'ghost' : 'outline'} label={t.settings.stopReminding} onPress={turnOff} /> : <Button label={t.settings.remindMe} onPress={turnOn} />}
     </Screen>
@@ -135,7 +139,7 @@ export function AppIconScreen() {
   return (
     <Screen title={t.settings.icon} back>
       <OptionGroup value={icon} onChange={change} options={APP_ICONS.map((x) => ({ value: x, title: t.settings.icons[x], image: ICON_IMAGES[x] }))} />
-      <Txt as="detail" tint={color.secondary} style={st.note}>{t.settings.iconNote}</Txt>
+      {Platform.OS === 'android' ? <Txt as="detail" tint={color.secondary} style={st.note}>{t.settings.iconNote}</Txt> : null}
     </Screen>
   );
 }
@@ -166,4 +170,4 @@ export function SourcesScreen() {
   );
 }
 
-const st = StyleSheet.create({ note: { paddingHorizontal: space.sm }, credit: { marginTop: 'auto', textAlign: 'center' } });
+const st = StyleSheet.create({ wheel: { alignSelf: 'center' }, note: { paddingHorizontal: space.sm }, credit: { marginTop: 'auto', textAlign: 'center' } });

@@ -33,7 +33,11 @@ export const space = { xs: 4, sm: 8, md: 12, lg: 16, xl: 24, xxl: 32 } as const;
 /** Rayons concentriques : carte 20 (filet 1 + marge 10) → 10 ; barre 16 (filet 1 + marge 5) → 10. */
 export const radius = { md: 10, lg: 16, xl: 20, full: 9999 } as const;
 
-const inter = { regular: 'Inter_400Regular', medium: 'Inter_500Medium', semibold: 'Inter_600SemiBold' };
+/** Android désigne une police par le nom de son fichier, iOS par son nom interne (PostScript). */
+export const font =
+  Platform.OS === 'ios'
+    ? { regular: 'Inter-Regular', medium: 'Inter-Medium', semibold: 'Inter-SemiBold', verse: 'Lora-Regular' }
+    : { regular: 'Inter_400Regular', medium: 'Inter_500Medium', semibold: 'Inter_600SemiBold', verse: 'Lora_400Regular' };
 
 const base: TextStyle = { color: color.text, ...(Platform.OS === 'android' ? { includeFontPadding: false } : null) };
 const style = (fontFamily: string, fontSize: number, lineHeight: number, tracking = 0): TextStyle => ({
@@ -45,16 +49,16 @@ const style = (fontFamily: string, fontSize: number, lineHeight: number, trackin
 });
 
 export const type = {
-  display: style(inter.semibold, 28, 34, -0.02),
-  page: style(inter.semibold, 24, 30, -0.02),
-  card: style(inter.semibold, 17, 22, -0.01),
-  label: style(inter.medium, 16, 22, -0.005),
-  body: style(inter.regular, 16, 24),
-  detail: style(inter.regular, 14, 20),
-  detailStrong: style(inter.medium, 14, 20),
-  micro: style(inter.medium, 12, 16),
-  verse: style('Lora_400Regular', 19, 32),
-  excerpt: style('Lora_400Regular', 17, 28),
+  display: style(font.semibold, 28, 34, -0.02),
+  page: style(font.semibold, 24, 30, -0.02),
+  card: style(font.semibold, 17, 22, -0.01),
+  label: style(font.medium, 16, 22, -0.005),
+  body: style(font.regular, 16, 24),
+  detail: style(font.regular, 14, 20),
+  detailStrong: style(font.medium, 14, 20),
+  micro: style(font.medium, 12, 16),
+  verse: style(font.verse, 19, 32),
+  excerpt: style(font.verse, 17, 28),
 } as const;
 
 export type TypeName = keyof typeof type;

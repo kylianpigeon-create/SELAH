@@ -2,9 +2,9 @@
 
 Application mobile open source pour lire la Bible un verset à la fois, sans connaissance préalable. On l'ouvre, on lit le verset du jour, et un bouton en tire un autre au hasard. L'onglet Découvrir ouvre un chapitre entier, où l'on touche un verset pour le partager en image.
 
-**État** : première version Android. La sélection de versets (`data/verses.txt`) reste à relire avant toute publication.
+**État** : premières versions Android et iPhone. La sélection de versets (`data/verses.txt`) reste à relire avant toute publication.
 
-Sans compte, sans serveur et sans accès au réseau : la version publiée ne demande pas la permission Internet.
+Sans compte, sans serveur et sans accès au réseau : sur Android, la version publiée ne demande pas la permission Internet.
 
 ## Versets proposés
 
@@ -12,12 +12,12 @@ Sans compte, sans serveur et sans accès au réseau : la version publiée ne dem
 
 ## Lancer le projet
 
-Il faut Node 24 ou plus, Android Studio et un émulateur ou un téléphone. Le widget ne fonctionne pas dans Expo Go : l'app se lance donc en version de développement.
+Il faut Node 24 ou plus, Android Studio pour Android, Xcode et CocoaPods pour iOS, et un émulateur ou un téléphone. Le widget ne fonctionne pas dans Expo Go : l'app se lance donc en version de développement.
 
 ```bash
 npm install
 npm run build:content
-npm run android
+npm run android   # ou : npm run ios
 ```
 
 | Commande | Effet |
@@ -25,6 +25,7 @@ npm run android
 | `npm run build:content` | Génère la base des textes à partir de `data/` |
 | `npm run typecheck`, `npm test` | Vérifie les types, le domaine et les données |
 | `npm run build:apk` | Construit un APK de test dans `dist/` |
+| `npm run build:ipa` | Construit un fichier pour iPhone dans `dist/`, à signer au moment de l'installer ([explications](docs/ARCHITECTURE.md#installation-sur-iphone)) |
 
 ## Documentation
 
