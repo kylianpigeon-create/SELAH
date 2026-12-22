@@ -1,4 +1,3 @@
-import * as Haptics from 'expo-haptics';
 import { useRouter } from 'expo-router';
 import type { ReactNode } from 'react';
 import { StyleSheet, useWindowDimensions, View } from 'react-native';
@@ -6,12 +5,11 @@ import { Screen } from '@/components/Screen';
 import { Txt } from '@/components/ui';
 import * as content from '@/database/content';
 import { FAMILIES, familyOf } from '@/domain/families';
-import { formatReference } from '@/domain/reference';
 import { useLang, useT } from '@/i18n';
 import { Press } from '@/motion/Press';
 import { useData } from '@/services/hooks';
-import { useVerse } from '@/stores/verse';
 import { color, family, radius, space } from '@/theme';
+import { ChapterScreen } from '../reading/ReadingScreen';
 
 /** Avec un texte agrandi, les cases s'élargissent au lieu de couper les noms. */
 function useColumns(normal: number) {
@@ -89,8 +87,8 @@ export function ChaptersScreen({ id }: { id: number }) {
   const router = useRouter();
   const book = content.book(id, lang);
   const chapters = useData((x) => content.printedChapters(id, x.translationId), [id]);
-  // Cinq livres n'ont qu'un chapitre : on passe tout de suite aux versets.
-  if (chapters.length === 1) return <VersesScreen id={id} chapter={chapters[0]} />;
+  // Cinq livres n'ont qu'un chapitre : on l'ouvre tout de suite.
+  if (chapters.length === 1) return <ChapterScreen book={id} chapter={chapters[0]} />;
   return (
     <Screen title={book?.name ?? t.tabs.discover} back tabs>
       <View style={s.intro}>
@@ -98,30 +96,6 @@ export function ChaptersScreen({ id }: { id: number }) {
         <Txt as="card" accessibilityRole="header">{t.discover.chapters}</Txt>
       </View>
       <Numbers items={chapters} tint={family[familyOf(id)]} label={t.discover.chapter} onPick={(n) => router.push({ pathname: '/discover/[book]/[chapter]', params: { book: String(id), chapter: String(n) } })} />
-    </Screen>
-  );
-}
-
-export function VersesScreen({ id, chapter }: { id: number; chapter: number }) {
-  const t = useT();
-  const lang = useLang();
-  const router = useRouter();
-  const book = content.book(id, lang);
-  const { verses, single } = useData((x) => ({ verses: content.printedVerses(id, chapter, x.translationId), single: content.printedChapters(id, x.translationId).length === 1 }), [id, chapter]);
-  const title = book && (single ? book.name : formatReference({ lang, bookCode: book.code, bookName: book.name, first: { chapter, verse: 1 }, last: { chapter, verse: 1 }, whole: true }));
-  const pick = (n: number) => {
-    const found = verses.find((v) => v.n === n);
-    if (!found) return;
-    Haptics.selectionAsync().catch(() => {});
-    useVerse.getState().open(found.id);
-    router.navigate('/');
-  };
-  return (
-    <Screen title={title ?? t.tabs.discover} back tabs>
-      <View style={s.intro}>
-        <Txt as="card" accessibilityRole="header">{t.discover.verses}</Txt>
-      </View>
-      <Numbers items={verses.map((v) => v.n)} tint={family[familyOf(id)]} label={t.discover.verse} onPick={pick} />
     </Screen>
   );
 }

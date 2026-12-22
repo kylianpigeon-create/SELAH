@@ -41,15 +41,18 @@ export const books = (lang: Lang) =>
 
 export const book = (id: number, lang: Lang) => books(lang).find((b) => b.id === id) ?? null;
 
-export function verses(range: Range, translationId: string): VerseRow[] {
-  return contentDb()
-    .getAllSync<Omit<VerseRow, 'layout'> & { layout: string | null }>(
-      `SELECT chapter, verse, verse_start_id AS start, verse_end_id AS end, text, layout FROM bible_verse_texts
+type StoredRow = Omit<VerseRow, 'layout'> & { layout: string | null };
+const COLUMNS = 'chapter, verse, verse_start_id AS start, verse_end_id AS end, text, layout';
+const withLayout = (v: StoredRow): VerseRow => ({ ...v, layout: v.layout ? JSON.parse(v.layout) : null });
+
+export const verses = (range: Range, translationId: string): VerseRow[] =>
+  contentDb()
+    .getAllSync<StoredRow>(
+      `SELECT ${COLUMNS} FROM bible_verse_texts
        WHERE translation_id = ? AND verse_start_id <= ? AND verse_end_id >= ? AND book_id = ? ORDER BY position`,
       translationId, range.end, range.start, bookOf(range.start),
     )
-    .map((v) => ({ ...v, layout: v.layout ? JSON.parse(v.layout) : null }));
-}
+    .map(withLayout);
 
 /** Texte d'un verset seul, sans le titre du psaume, avec les retours à la ligne des vers. */
 export function verseText(verse: number, translationId: string): string {
@@ -82,10 +85,11 @@ export const printedChapters = (bookId: number, translationId: string) =>
     contentDb().getAllSync<{ n: number }>('SELECT DISTINCT chapter AS n FROM bible_verse_texts WHERE translation_id = ? AND book_id = ? ORDER BY chapter', translationId, bookId).map((r) => r.n),
   );
 
-/** Versets d'un chapitre : numéro imprimé et identifiant à ouvrir. Un titre de psaume non numéroté n'en est pas un. */
-export const printedVerses = (bookId: number, chapter: number, translationId: string) =>
-  contentDb().getAllSync<{ n: number; id: number }>(
-    'SELECT verse AS n, verse_end_id AS id FROM bible_verse_texts WHERE translation_id = ? AND book_id = ? AND chapter = ? AND verse > 0 ORDER BY verse', translationId, bookId, chapter);
+/** Un chapitre entier, tel que la traduction l'imprime. */
+export const chapterVerses = (bookId: number, chapter: number, translationId: string): VerseRow[] =>
+  contentDb()
+    .getAllSync<StoredRow>(`SELECT ${COLUMNS} FROM bible_verse_texts WHERE translation_id = ? AND book_id = ? AND chapter = ? ORDER BY position`, translationId, bookId, chapter)
+    .map(withLayout);
 
 /** Versets proposés un par un, dans leur ordre mélangé. */
 export const picks = () => once('picks', () => contentDb().getAllSync<{ id: number }>('SELECT verse_id AS id FROM daily_verses ORDER BY position').map((r) => r.id));

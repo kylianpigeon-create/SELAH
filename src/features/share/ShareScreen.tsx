@@ -6,7 +6,7 @@ import { Button, Txt } from '@/components/ui';
 import { VerseCard, type CardBackground } from '@/components/VerseCard';
 import * as content from '@/database/content';
 import { CARD, CARD_WIDTH, cardText, type CardFormat } from '@/domain/verseCard';
-import type { Range } from '@/domain/types';
+import { isOneVerse, type Range } from '@/domain/types';
 import { useLang, useT } from '@/i18n';
 import { Press } from '@/motion/Press';
 import { Swap } from '@/motion/Swap';
@@ -23,6 +23,7 @@ export function ShareScreen({ range }: { range: Range }) {
   const translationId = useApp((x) => x.settings.translationId);
   const translation = content.credit(translationId, 'card');
   const [rows] = useState(() => {
+    if (isOneVerse(range)) return [{ ...range, verse: 0 }];
     const all = content.verses(range, translationId);
     const numbered = all.filter((r) => r.verse > 0);
     return numbered.length ? numbered : all;
@@ -36,7 +37,7 @@ export function ShareScreen({ range }: { range: Range }) {
   const ready = useRef<CardBackground | null>(null);
 
   const row = rows[picked];
-  const text = cardText(row.text, row.layout);
+  const text = 'text' in row ? cardText(row.text, row.layout) : content.verseText(range.start, translationId);
   const reference = content.reference(row, translationId, lang);
   const look = { text, reference, translation, format, background };
 

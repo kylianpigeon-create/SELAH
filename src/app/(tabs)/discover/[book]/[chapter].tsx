@@ -1,7 +1,7 @@
 import { useLocalSearchParams } from 'expo-router';
-import { VersesScreen } from '@/features/discover/screens';
+import { ChapterScreen } from '@/features/reading/ReadingScreen';
 
 export default function Route() {
   const { book, chapter } = useLocalSearchParams<{ book: string; chapter: string }>();
-  return <VersesScreen id={Number(book)} chapter={Number(chapter)} />;
+  return <ChapterScreen book={Number(book)} chapter={Number(chapter)} />;
 }

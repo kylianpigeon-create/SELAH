@@ -1,7 +1,7 @@
 import { memo } from 'react';
 import { StyleSheet, Text, View } from 'react-native';
 import type { VerseRow } from '@/database/content';
-import { color, space, type } from '@/theme';
+import { color, family, space, type } from '@/theme';
 
 type Run = { verse: number | null; text: string; row: VerseRow };
 type Block = { kind: 'prose' | 'line' | 'indented' | 'title'; gap: boolean; verses: number; runs: Run[] };
@@ -35,29 +35,47 @@ export function toBlocks(rows: VerseRow[]): Block[] {
   return blocks;
 }
 
+type Props = {
+  rows: VerseRow[];
+  label: string;
+  /** Verset mis en avant : les autres passent en gris. */
+  focus?: number;
+  onFocus?: (y: number) => void;
+  /** Verset choisi, surligné. */
+  picked?: number | null;
+  onPick: (verse: number) => void;
+};
+/** Un titre de psaume ne se choisit pas seul : ce n'est pas un verset. */
+const canPick = (row: VerseRow) => row.end % 1000 > 0;
+
 /** Texte biblique, toujours en Lora. Rien d'autre dans l'app n'utilise cette police. */
-export const BibleText = memo(function BibleText({ rows, label, focus, onFocus }: { rows: VerseRow[]; label: string; /** Verset mis en avant : les autres passent en gris. */ focus?: number; onFocus?: (y: number) => void }) {
+export const BibleText = memo(function BibleText({ rows, label, focus, onFocus, picked, onPick }: Props) {
   const here = (r: Run) => focus !== undefined && r.row.start <= focus && r.row.end >= focus;
   const blocks = toBlocks(rows);
   const first = blocks.findIndex((b) => b.runs.some(here));
   const runs = (list: Run[]) =>
-    list.map((r, i) => (
-      <Text key={i} style={focus !== undefined && !here(r) ? s.quiet : null}>
-        {i > 0 ? ' ' : ''}
+    list.map((r, i) => [
+      i > 0 ? ' ' : null,
+      <Text
+        key={i}
+        onPress={canPick(r.row) ? () => onPick(r.row.end) : undefined}
+        style={[focus !== undefined && !here(r) && r.row.end !== picked && s.quiet, canPick(r.row) && r.row.end === picked && s.picked]}
+      >
         {r.verse ? <Text style={s.number}>{r.verse}{'\u00A0'}</Text> : null}
         {r.text}
-      </Text>
-    ));
+      </Text>,
+    ]);
   return (
     <View accessibilityLabel={label}>
       {blocks.map((b, i) => (
-        <Text key={i} selectable onLayout={i === first ? (e) => onFocus?.(e.nativeEvent.layout.y) : undefined} style={[type.verse, b.gap && s.gap, b.kind === 'indented' && s.indented, b.kind === 'title' && s.title]}>{runs(b.runs)}</Text>
+        <Text key={i} onLayout={i === first ? (e) => onFocus?.(e.nativeEvent.layout.y) : undefined} style={[type.verse, b.gap && s.gap, b.kind === 'indented' && s.indented, b.kind === 'title' && s.title]}>{runs(b.runs)}</Text>
       ))}
     </View>
   );
 });
 
 const s = StyleSheet.create({
+  picked: { color: color.text, backgroundColor: family.gospels },
   quiet: { color: color.secondary },
   number: { fontFamily: 'Inter_500Medium', fontSize: 11, color: color.secondary },
   gap: { marginTop: space.md },

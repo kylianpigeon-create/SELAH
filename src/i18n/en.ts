@@ -6,12 +6,13 @@ export const en: Dictionary = {
   tabs: { index: 'Verse', discover: 'Discover', favorites: 'Favourites' },
   verse: {
     daily: 'Verse of the day', other: 'A verse', another: 'Another verse', previous: 'Previous verse', around: 'Read around it', share: 'Share',
+    pick: 'Tap a verse to share it as an image.',
     bibleText: (ref) => `Bible text, ${ref}`,
   },
   discover: {
     old: 'Old Testament', new: 'New Testament', oldDetail: 'Before Jesus', newDetail: 'Jesus and the first Christians',
     families: { law: 'The Law', history: 'History', poetry: 'Poetry and wisdom', major: 'Major prophets', minor: 'Minor prophets', gospels: 'Gospels and Acts', letters: 'Letters and Revelation' },
-    chapters: 'Choose a chapter', verses: 'Choose a verse', chapter: (n) => `Chapter ${n}`, verse: (n) => `Verse ${n}`,
+    chapters: 'Choose a chapter', chapter: (n) => `Chapter ${n}`,
   },
   error: { title: 'The texts could not be opened.', text: 'Your favourites are safe. If this happens again, reinstall the latest version without deleting the app.' },
   share: {

@@ -3,12 +3,13 @@ export const fr = {
   tabs: { index: 'Verset', discover: 'Découvrir', favorites: 'Favoris' },
   verse: {
     daily: 'Verset du jour', other: 'Un verset', another: 'Un autre verset', previous: 'Verset précédent', around: 'Lire autour', share: 'Partager',
+    pick: 'Touche un verset pour le partager en image.',
     bibleText: (ref: string) => `Texte biblique, ${ref}`,
   },
   discover: {
     old: 'Ancien Testament', new: 'Nouveau Testament', oldDetail: 'Avant Jésus', newDetail: 'Jésus et les premiers chrétiens',
     families: { law: 'La Loi', history: 'Histoire', poetry: 'Poésie et sagesse', major: 'Grands prophètes', minor: 'Petits prophètes', gospels: 'Évangiles et Actes', letters: 'Lettres et Apocalypse' },
-    chapters: 'Choisis un chapitre', verses: 'Choisis un verset', chapter: (n: number) => `Chapitre ${n}`, verse: (n: number) => `Verset ${n}`,
+    chapters: 'Choisis un chapitre', chapter: (n: number) => `Chapitre ${n}`,
   },
   error: { title: "Les textes n'ont pas pu s'ouvrir.", text: "Tes favoris sont intacts. Si le problème revient, réinstalle la dernière version sans supprimer l'app." },
   share: {

@@ -1,6 +1,6 @@
 # SELAH
 
-Application mobile open source pour lire la Bible un verset à la fois, sans connaissance préalable. On l'ouvre, on lit le verset du jour, et un bouton en tire un autre au hasard. L'onglet Découvrir permet d'en choisir un : livre, chapitre, verset.
+Application mobile open source pour lire la Bible un verset à la fois, sans connaissance préalable. On l'ouvre, on lit le verset du jour, et un bouton en tire un autre au hasard. L'onglet Découvrir ouvre un chapitre entier, où l'on touche un verset pour le partager en image.
 
 **État** : première version Android. La sélection de versets (`data/verses.txt`) reste à relire avant toute publication.
 
