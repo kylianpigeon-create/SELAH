@@ -59,7 +59,7 @@ describe('content.db', () => {
     const picks = db.prepare('SELECT position, verse_id AS id FROM daily_verses ORDER BY position').all() as { position: number; id: number }[];
     expect(picks.length).toBeGreaterThan(365);
     expect(picks.map((x) => x.position)).toEqual(picks.map((_, i) => i));
-    const around = db.prepare("SELECT 1 FROM passages WHERE origin = 'generated' AND verse_start_id <= ? AND verse_end_id >= ? AND verse_end_id > verse_start_id");
+    const around = db.prepare("SELECT 1 FROM passages WHERE verse_start_id <= ? AND verse_end_id >= ? AND verse_end_id > verse_start_id");
     for (const { id } of picks) {
       for (const t of ['lsg1910', 'ncl', 'web']) if (text(t, id).length !== 1) throw new Error(`${t} ${id}`);
       if (!around.get(id, id)) throw new Error(`rien autour de ${id}`);
@@ -72,7 +72,7 @@ describe('content.db', () => {
     expect(shown).toContain('L’Éternel est mon berger: je ne manquerai de rien.');
   });
   test('Découvrir : chaque numéro imprimé ouvre un texte et ce qui l’entoure', () => {
-    const passages = db.prepare("SELECT verse_start_id AS start, verse_end_id AS end FROM passages WHERE origin = 'generated'").all() as { start: number; end: number }[];
+    const passages = db.prepare("SELECT verse_start_id AS start, verse_end_id AS end FROM passages").all() as { start: number; end: number }[];
     passages.sort((a, b) => a.start - b.start);
     for (const t of ['lsg1910', 'ncl', 'web']) {
       const rows = db.prepare('SELECT book_id AS book, chapter, verse, verse_end_id AS id, text FROM bible_verse_texts WHERE translation_id = ? AND verse > 0 ORDER BY verse_end_id').all(t) as { book: number; chapter: number; verse: number; id: number; text: string }[];
@@ -95,9 +95,5 @@ describe('content.db', () => {
       const lengths = (JSON.parse(r.layout) as [string, number][]).map(([, n]) => n);
       if (lengths.reduce((a, b) => a + b, 0) + lengths.length - 1 !== r.text.length) throw new Error(r.text);
     }
-  });
-  test('chaque passage rédigé a un commentaire et un titre dans les deux langues', () => {
-    expect(db.prepare("SELECT p.id FROM passages p LEFT JOIN passage_commentaries c ON c.passage_id = p.id AND c.lang = 'fr' WHERE p.origin = 'curated' AND c.passage_id IS NULL").all()).toEqual([]);
-    expect(db.prepare("SELECT p.id FROM passages p JOIN passage_titles t ON t.passage_id = p.id WHERE p.origin = 'curated' GROUP BY p.id HAVING COUNT(*) <> 2").all()).toEqual([]);
   });
 });

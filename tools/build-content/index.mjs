@@ -1,5 +1,4 @@
 // Génère assets/db/content.db à partir de data/.
-// `--release` refuse tout commentaire non relu.
 import { createHash } from 'node:crypto';
 import fs from 'node:fs';
 import path from 'node:path';
@@ -10,7 +9,6 @@ import { parseUsfm } from './usfm.mjs';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..');
 const at = (...p) => path.join(ROOT, ...p);
-const RELEASE = process.argv.includes('--release');
 const fail = (m) => { throw new Error(m); };
 
 const PUBLIC_DOMAIN = { license: 'Public domain' };
@@ -195,7 +193,7 @@ db.exec('PRAGMA page_size = 4096; PRAGMA journal_mode = DELETE; PRAGMA foreign_k
 db.exec(fs.readFileSync(at('docs/schema/content.sql'), 'utf8'));
 db.exec('BEGIN');
 const ins = (table, n) => { const s = db.prepare(`INSERT INTO ${table} VALUES (${Array(n).fill('?').join(',')})`); return (...a) => s.run(...a); };
-const I = { t: ins('bible_translations', 8), b: ins('bible_books', 5), n: ins('bible_book_names', 5), c: ins('bible_chapters', 4), v: ins('bible_verses', 3), x: ins('bible_verse_texts', 9), p: ins('passages', 4), pt: ins('passage_titles', 3), k: ins('passage_commentaries', 11), d: ins('discovery_paths', 4), dt: ins('discovery_path_texts', 4), di: ins('discovery_path_items', 3), dv: ins('daily_verses', 2) };
+const I = { t: ins('bible_translations', 8), b: ins('bible_books', 5), n: ins('bible_book_names', 5), c: ins('bible_chapters', 4), v: ins('bible_verses', 3), x: ins('bible_verse_texts', 9), p: ins('passages', 3), pt: ins('passage_titles', 3), dv: ins('daily_verses', 2) };
 for (const t of TRANSLATIONS) I.t(t.id, t.lang, t.name, t.license, t.licenseUrl ?? `https://ebible.org/find/details.php?id=${t.dir}`, `https://ebible.org/Scriptures/${t.dir}_usfm.zip`, t.date, t.sha);
 for (const b of books) {
   I.b(b.id, b.code, b.testament, b.section, [...chapters.keys()].filter((c) => Math.floor(c / 1000) === b.id).length);
@@ -213,33 +211,11 @@ for (const t of TRANSLATIONS) {
     I.x(t.id, ++pos, b.id, v.chapter, v.verse, v.start, v.end, text, layout);
   }
 }
-for (const p of generated) { I.p(p.id, p.start, p.end, 'generated'); if (p.title) I.pt(p.id, 'fr', p.title); }
+for (const p of generated) { I.p(p.id, p.start, p.end); if (p.title) I.pt(p.id, 'fr', p.title); }
 
 picks.forEach((id, i) => I.dv(i, id));
 
-let drafts = 0;
-const seen = new Set();
-const dir = at('data/discovery-paths');
-for (const f of fs.readdirSync(dir).filter((f) => f.endsWith('.json')).sort()) {
-  const path_ = JSON.parse(fs.readFileSync(`${dir}/${f}`, 'utf8'));
-  I.d(path_.id, path_.kind, path_.source ? JSON.stringify(path_.source) : null, path_.position);
-  for (const lang of ['fr', 'en']) I.dt(path_.id, lang, path_.title[lang], path_.description[lang]);
-  path_.passages.forEach((p, i) => {
-    const m = /^(\w{3}) (\d+):(\d+)-(\d+)$/.exec(p.ref) ?? fail(`Référence illisible : ${p.ref}`);
-    const [start, end] = [vid(m[1], +m[2], +m[3]), vid(m[1], +m[2], +m[4])];
-    if (!canonical.has(start) || !canonical.has(end)) fail(`Verset inconnu : ${p.ref}`);
-    if (seen.has(p.id)) fail(`Identifiant en double : ${p.id}`);
-    seen.add(p.id);
-    I.p(p.id, start, end, 'curated');
-    for (const lang of ['fr', 'en']) I.pt(p.id, lang, p.title[lang]);
-    const reviewer = p.reviewer ?? null;
-    if (!reviewer) drafts++;
-    I.k(p.id, 'fr', p.context, p.explanation, p.key, p.history ?? null, p.theology ?? null, 'SELAH', reviewer ? 'reviewed' : 'draft', reviewer, JSON.stringify(p.sources ?? []));
-    I.di(path_.id, i + 1, p.id);
-  });
-}
-if (drafts && RELEASE) fail(`${drafts} commentaires sans relecteur : publication refusée`);
-const version = createHash('sha256').update(JSON.stringify([generated, all.length, fs.readdirSync(dir).map((f) => fs.readFileSync(`${dir}/${f}`, 'utf8')), fs.readFileSync(at('data/books.psv'), 'utf8'), ['tools/build-content/index.mjs', 'tools/build-content/ncl.mjs', 'data/versification/ncl.json', 'data/verses.txt', 'docs/schema/content.sql'].map((f) => fs.readFileSync(at(f), 'utf8'))])).digest('hex').slice(0, 8);
+const version = createHash('sha256').update(JSON.stringify([generated, all.length, fs.readFileSync(at('data/books.psv'), 'utf8'), ['tools/build-content/index.mjs', 'tools/build-content/ncl.mjs', 'data/versification/ncl.json', 'data/verses.txt', 'docs/schema/content.sql'].map((f) => fs.readFileSync(at(f), 'utf8'))])).digest('hex').slice(0, 8);
 db.exec('COMMIT; VACUUM; ANALYZE;');
 const bad = db.prepare('PRAGMA foreign_key_check').all();
 if (bad.length) fail('Clés étrangères incohérentes');
@@ -247,4 +223,4 @@ db.close();
 fs.mkdirSync(at('src/database'), { recursive: true });
 fs.writeFileSync(at('src/database/contentVersion.ts'), `// Généré par tools/build-content.\nexport const CONTENT_VERSION = '${version}';\n`);
 const sizes = generated.map((p) => p.end - p.start + 1);
-console.log(`content.db ${(fs.statSync(file).size / 1e6).toFixed(1)} Mo · ${all.length} versets · ${generated.length} passages générés (max ${Math.max(...sizes.filter((s) => s < 900))}) · ${seen.size} rédigés dont ${drafts} brouillons · ${picks.length} versets proposés · version ${version}`);
+console.log(`content.db ${(fs.statSync(file).size / 1e6).toFixed(1)} Mo · ${all.length} versets · ${generated.length} passages générés (max ${Math.max(...sizes.filter((s) => s < 900))}) · ${picks.length} versets proposés · version ${version}`);

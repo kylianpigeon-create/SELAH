@@ -96,4 +96,4 @@ export const picks = () => once('picks', () => contentDb().getAllSync<{ id: numb
 
 /** Ce qui entoure un verset : quelques phrases, jamais un livre entier. */
 export const around = (verse: number): Range | null =>
-  contentDb().getFirstSync<Range>("SELECT verse_start_id AS start, verse_end_id AS end FROM passages WHERE origin = 'generated' AND verse_start_id <= ? AND verse_end_id >= ? LIMIT 1", verse, verse);
+  contentDb().getFirstSync<Range>("SELECT verse_start_id AS start, verse_end_id AS end FROM passages WHERE verse_start_id <= ? AND verse_end_id >= ? LIMIT 1", verse, verse);

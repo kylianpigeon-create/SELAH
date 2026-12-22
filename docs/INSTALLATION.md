@@ -3,8 +3,6 @@
 - [Sur Android](#sur-android) : quelques minutes, depuis le téléphone.
 - [Sur iPhone](#sur-iphone) : avec un ordinateur et un compte Apple, à renouveler tous les 7 jours.
 
-Le dépôt est privé : il faut être connecté à un compte GitHub qui y a accès pour télécharger les fichiers.
-
 ## Sur Android
 
 Il faut Android 7 ou plus récent et un processeur 64 bits (arm64).

@@ -1,6 +1,6 @@
 # Architecture technique de SELAH
 
-Version 1, 21 décembre 2026. Périmètre : le MVP décrit dans [VISION.md](VISION.md).
+Les principes du produit sont dans [VISION.md](VISION.md).
 Le modèle de données est détaillé dans [DATA_MODEL.md](DATA_MODEL.md).
 
 ## Vue d'ensemble
@@ -12,10 +12,10 @@ L'app n'a pas de serveur. Elle embarque deux bases SQLite :
 | `content.db` | Textes bibliques, versets proposés, passages | Lecture seule | Générée au build, remplacée à chaque version de l'app |
 | `user.db` | Réglages, favoris, versets déjà vus | Lecture et écriture | Créée au premier lancement, évolue par migrations |
 
-Cette séparation permet de corriger un commentaire ou d'ajouter une traduction sans jamais toucher aux données de la personne.
+Cette séparation permet de corriger le contenu ou d'ajouter une traduction sans jamais toucher aux données de la personne.
 
 ```
-Sources USFM + contenus éditoriaux (repo)
+Sources USFM + versets proposés (repo)
         │  npm run build:content
         ▼
    content.db ──► dépôts de lecture ──┐
@@ -40,9 +40,9 @@ Versions constatées sur npm le 21 décembre 2026. Les paquets Expo s'installent
 
 Partage d'un verset : la carte (`src/components/VerseCard.tsx`, composant Figma « Carte de verset ») est dessinée une seconde fois hors de l'écran à 1080 px de large, puis capturée en JPEG. Deux dépendances pour cela : `react-native-view-shot` transforme une vue en image, `expo-sharing` ouvre la feuille de partage avec un fichier, ce que `Share` de React Native ne fait pas sur Android. Aucun accès au réseau ni aux photos.
 
-Pas d'ORM : il y a une quinzaine de tables et peu de requêtes, une dépendance de plus n'apporterait pas assez.
+Pas d'ORM : il y a peu de tables et de requêtes, une dépendance de plus n'apporterait pas assez.
 
-Le widget ne fonctionne pas dans Expo Go. Le projet utilise donc des *development builds* dès le départ, et le README devra l'expliquer aux contributeurs.
+Le widget ne fonctionne pas dans Expo Go. Le projet utilise donc des *development builds* dès le départ.
 
 ## Organisation du dépôt
 
@@ -63,8 +63,7 @@ SELAH/
 │   ├── bible/              Sources USFM
 │   ├── books.psv           Livres, groupes, phrase de présentation
 │   ├── versification/      Correspondances de numérotation par traduction
-│   ├── verses.txt          Versets proposés un par un
-│   └── discovery-paths/    Histoires et commentaires rédigés, plus affichés
+│   └── verses.txt          Versets proposés un par un
 ├── tools/build-content/    Génère assets/db/content.db
 ├── modules/app-icon/       Change l'icône de l'app (Android : un alias de lanceur par icône ; iOS : une icône alternative). Le système retient le choix
 ├── plugins/                Retire l'accès au réseau de la version publiée ; laisse le lanceur aux alias d'icône ; signe la version publiée ; iOS : ajoute l'icône blanche et retire les notifications à distance
@@ -85,10 +84,10 @@ SQLite reste la source de vérité. Zustand ne garde jamais une copie des favori
 2. Lire les fichiers USFM. Ce format est préféré au texte simple car il conserve les vers, les titres de psaumes et les « Pause » (la traduction de *selah* dans la Segond).
 3. Appliquer les correspondances de numérotation.
 4. Découper les chapitres en passages, selon les paragraphes de la source : ils servent à « Lire autour ».
-5. Ajouter les versets de `data/verses.txt`, dans un ordre mélangé mais fixe, puis les contenus rédigés.
+5. Ajouter les versets de `data/verses.txt`, dans un ordre mélangé mais fixe.
 6. Contrôler, puis écrire `content.db`.
 
-Le build échoue si un verset n'a pas de correspondance, si un verset proposé n'est pas imprimé seul dans chacune des traductions, si un parcours cite un passage absent, ou si deux passages se chevauchent. Avec `--release`, il refuse aussi tout commentaire sans relecteur. L'app n'affiche plus ces commentaires depuis le 22 décembre 2026.
+Le build échoue si un verset n'a pas de correspondance, si un verset proposé n'est pas imprimé seul dans chacune des traductions, ou si deux passages se chevauchent.
 
 Sources :
 
@@ -98,13 +97,13 @@ Sources :
 | Néo-Crampon Libre | `francl` | © 2022 Fraternité de Tibériade, [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/). Citer la source, signaler les changements, garder la même licence pour le texte |
 | World English Bible, 66 livres | `engwebp` | Domaine public. Le nom est une marque : un texte modifié ne peut plus s'appeler ainsi |
 
-L'identifiant `engweb` cité dans la vision ne donne plus accès à l'archive (erreur 404). `engwebp` est l'édition à 66 livres, la même liste de livres que la Segond.
+`engwebp` est l'édition à 66 livres, la même liste de livres que la Segond.
 
 La Néo-Crampon mêle au texte des notes et des intertitres d'éditeur, et comprend les livres deutérocanoniques et les ajouts grecs d'Esther et de Daniel. `tools/build-content/ncl.mjs` les écarte selon `data/versification/ncl.json`, sans réécrire le texte, sauf l'espace en trop après certaines apostrophes. L'écran « Sources et licences » le dit, et `content.credit()` ajoute la licence au nom de la traduction sur les cartes et les textes partagés.
 
 ## Choisir le verset
 
-Il n'y a ni mode, ni rythme, ni progression : l'app s'ouvre sur un verset, sans questionnaire (demande de Kylian, 22 décembre 2026).
+Il n'y a ni mode, ni rythme, ni progression : l'app s'ouvre sur un verset, sans questionnaire.
 
 - **Verset du jour** : `verseOfDay(date)` prend le verset de rang « jour modulo nombre de versets » dans `daily_verses`. Rien n'est enregistré : l'app, le widget et le fond d'écran font le même calcul et tombent sur le même verset.
 - **Un autre verset** : `drawVerse` tire au hasard parmi les 30 % de versets vus il y a le plus longtemps, ou jamais vus. La flèche revient au verset précédent. Le lendemain, l'accueil repart du verset du jour.
@@ -190,10 +189,4 @@ L'app et son widget se parlent par un groupe d'app (`group.com.kpstudio.selah`).
 
 ## Synchronisation future
 
-Rien n'est construit en V1, mais trois choix évitent une refonte : identifiants UUID, dates de modification, suppressions marquées au lieu d'être effacées. Une synchronisation V3 échangerait ces lignes sans changer le fonctionnement local.
-
-## Décisions à prendre par Kylian
-
-1. **Licences.** Recommandation : MIT pour le code.
-2. **Sélection des versets.** `data/verses.txt` n'a pas encore été relu : une relecture est souhaitable avant publication.
-3. **Contenus rédigés.** Les 49 passages commentés ne sont plus affichés. Les garder pour plus tard, ou les retirer du dépôt.
+Rien n'est construit, mais trois choix évitent une refonte : identifiants UUID, dates de modification, suppressions marquées au lieu d'être effacées. Une synchronisation échangerait ces lignes sans changer le fonctionnement local.

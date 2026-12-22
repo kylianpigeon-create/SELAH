@@ -1,8 +1,8 @@
 import { Easing, withSpring, withTiming, type WithSpringConfig, type WithTimingConfig } from 'react-native-reanimated';
 
 /**
- * Motion de KP KIT, repris de motion-demo/src/motion/MotionSystemContext.tsx.
- * Mêmes ressorts et mêmes courbes, exprimés pour Reanimated.
+ * Motion de KP KIT, exprimé pour Reanimated.
+ * Inspiré de Transitions.dev, de Jakub Antalik.
  */
 const spring = (stiffness: number, damping: number, mass: number): WithSpringConfig => ({ stiffness, damping, mass });
 

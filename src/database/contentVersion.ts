@@ -1,2 +1,2 @@
 // Généré par tools/build-content.
-export const CONTENT_VERSION = '7ed16071';
+export const CONTENT_VERSION = 'f87ab2eb';

@@ -2,7 +2,7 @@
 
 Application mobile open source pour lire la Bible un verset à la fois, sans connaissance préalable. On l'ouvre, on lit le verset du jour, et un bouton en tire un autre au hasard. L'onglet Découvrir ouvre un chapitre entier, où l'on touche un verset pour le partager en image.
 
-**État** : premières versions Android et iPhone. La sélection de versets (`data/verses.txt`) reste à relire avant toute publication.
+**État** : premières versions Android et iPhone. La sélection de versets (`data/verses.txt`) est encore en cours de relecture.
 
 Sans compte, sans serveur et sans accès au réseau : sur Android, la version publiée ne demande pas la permission Internet.
 
@@ -34,10 +34,25 @@ npm run android   # ou : npm run ios
 ## Documentation
 
 - [Guide d'installation](docs/INSTALLATION.md)
-- [Vision produit et technique](docs/VISION.md)
+- [Vision du produit](docs/VISION.md)
 - [Architecture technique](docs/ARCHITECTURE.md)
 - [Modèle de données](docs/DATA_MODEL.md)
 
-## Sources
+## Contribuer
 
-Louis Segond 1910 et World English Bible, domaine public, par [eBible.org](https://ebible.org). Néo-Crampon Libre, © 2022 Fraternité de Tibériade, [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/), par eBible.org : SELAH en retire les notes, les intertitres et les ajouts grecs, et ce texte reste sous cette licence quelle que soit celle du code. Polices Inter et Lora (SIL OFL 1.1), icônes Lucide (ISC). Licences du code et des commentaires à choisir.
+Le [guide de contribution](CONTRIBUTING.md) explique comment signaler un bug, modifier le code ou proposer un verset. Pour une faille, voir [SECURITY.md](SECURITY.md).
+
+## Licences et sources
+
+| Élément | Licence |
+|---|---|
+| Code | [MIT](LICENSE) |
+| Louis Segond 1910, World English Bible | Domaine public, par [eBible.org](https://ebible.org) |
+| Néo-Crampon Libre | © 2022 Fraternité de Tibériade, [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/), par eBible.org |
+| Polices Inter et Lora | SIL Open Font License 1.1 |
+| Icônes Lucide | ISC |
+| Nom, logo et visuels de SELAH (`assets/brand/`) | © Kylian Pigeon, tous droits réservés |
+
+SELAH retire de la Néo-Crampon les notes, les intertitres et les ajouts grecs. Ce texte garde sa licence, quelle que soit celle du code.
+
+Les animations s'inspirent de [Transitions.dev](https://transitions.dev), de Jakub Antalik.

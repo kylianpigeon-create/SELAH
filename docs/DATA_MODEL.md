@@ -1,6 +1,6 @@
 # Modèle de données de SELAH
 
-Version 1, 21 décembre 2026. Les schémas complets et commentés font foi :
+Les schémas complets et commentés font foi :
 
 - [schema/content.sql](schema/content.sql) : textes et contenus, en lecture seule
 - [schema/user.sql](schema/user.sql) : données personnelles, sur l'appareil
@@ -36,10 +36,7 @@ erDiagram
   bible_verses ||--o{ bible_verse_texts : "imprimé comme"
   bible_verses ||--o{ passages : délimite
   bible_verses ||--o| daily_verses : "proposé seul"
-  passages ||--o{ passage_commentaries : "expliqué par"
-  discovery_paths ||--o{ discovery_path_texts : "présenté par"
-  discovery_paths ||--o{ discovery_path_items : ordonne
-  passages ||--o{ discovery_path_items : "utilisé dans"
+  passages ||--o{ passage_titles : "titré par"
 ```
 
 | Table | Rôle |
@@ -49,12 +46,8 @@ erDiagram
 | `bible_chapters`, `bible_verses` | Structure canonique, indépendante des traductions |
 | `bible_verse_texts` | Texte et numérotation affichée, par traduction |
 | `daily_verses` | Versets proposés un par un, dans un ordre mélangé et fixe |
-| `passages` | Plage de lecture cohérente, découpée automatiquement ou rédigée. Sert à « Lire autour » |
-| `passage_titles` | Titre d'un passage par langue : intertitre de la source, ou titre rédigé |
-| `passage_commentaries` | Contexte, explication, idée essentielle, histoire, théologie. `status` vaut `draft` tant que personne n'a relu |
-| `discovery_paths` et tables liées | Thèmes, grandes histoires et parcours guidés |
-
-Par rapport à la liste de la vision, j'ajoute `bible_book_names`, `passages`, `passage_commentaries` et `discovery_path_texts`. Le texte biblique et les commentaires vivent dans des tables différentes : l'interface ne peut pas les mélanger par erreur.
+| `passages` | Plage de lecture cohérente, découpée automatiquement. Sert à « Lire autour » |
+| `passage_titles` | Titre d'un passage par langue : intertitre de la source |
 
 ## user.db
 
@@ -70,7 +63,7 @@ Par rapport à la liste de la vision, j'ajoute `bible_book_names`, `passages`, `
 
 Depuis le 22 décembre 2026, `mode_states`, `discoveries`, `reading_events` et `path_enrollments` ne sont plus ni lues ni écrites. Elles restent en place pour ne pas effacer l'historique des personnes qui ont déjà l'app.
 
-Il n'y a pas de clé étrangère entre les deux bases : une mise à jour du contenu ne peut pas casser un favori. Les notes personnelles (V2) seront ajoutées par une migration.
+Il n'y a pas de clé étrangère entre les deux bases : une mise à jour du contenu ne peut pas casser un favori. Une nouvelle table s'ajoute par une migration.
 
 ## Requêtes de référence
 
@@ -95,4 +88,4 @@ Cette forme retrouve aussi les versets fusionnés. Sur environ 31 000 versets pa
 
 ## Vérifié
 
-Les deux schémas ont été exécutés avec SQLite 3.45 sur des lignes d'essai : les cinq écarts de numérotation ci-dessus, le changement de mode, l'indépendance des favoris, le refus des doublons et des commentaires sans relecteur. L'import complet des deux traductions a été fait le 21 décembre 2026 : 31 219 identifiants, aucun verset sans correspondance. `npm test` vérifie des passages témoins et la conformité des schémas.
+Les deux schémas ont été exécutés avec SQLite 3.45 sur des lignes d'essai : les cinq écarts de numérotation ci-dessus, le changement de mode, l'indépendance des favoris, le refus des doublons. L'import complet des deux traductions a été fait le 21 décembre 2026 : 31 219 identifiants, aucun verset sans correspondance. `npm test` vérifie des passages témoins et la conformité des schémas.

@@ -42,8 +42,7 @@ yarn-error.*
 
 # contenus générés
 /assets/db/content.db
-/motion-demo/node_modules/
-/motion-demo/dist/
+/motion-demo/
 /dist/
 
 # compilation des modules natifs
