@@ -67,7 +67,7 @@ SELAH/
 │   └── discovery-paths/    Histoires et commentaires rédigés, plus affichés
 ├── tools/build-content/    Génère assets/db/content.db
 ├── modules/app-icon/       Module Android : change l'icône de l'app (un alias de lanceur par icône ; Android retient le choix)
-├── plugins/                Retire l'accès au réseau de la version publiée ; laisse le lanceur aux alias d'icône
+├── plugins/                Retire l'accès au réseau de la version publiée ; laisse le lanceur aux alias d'icône ; signe la version publiée
 ├── scripts/build-apk.sh
 ├── docs/
 └── tests/
@@ -161,6 +161,20 @@ Le widget Android affiche « Ton verset » plutôt que « Verset du jour », pou
 | Base | Chaque migration depuis chaque version précédente, avec données |
 | Écrans | Verset, lecture autour, favoris |
 | Manuel | Widget et rappels sur appareils réels, mode avion, VoiceOver et TalkBack |
+
+## Signature
+
+Android n'accepte une mise à jour que si elle est signée avec la même clé que l'app installée. La clé de SELAH n'est pas dans le dépôt :
+
+- le fichier : `~/.selah-signing/selah-release.p12`, alias `selah` ;
+- son mot de passe : dans le trousseau du Mac, élément `selah-signing`.
+
+`npm run build:apk` les prend automatiquement. Sur une machine sans la clé, il signe avec la clé de développement et le dit : cet APK ne doit pas être publié. Si le fichier ou le mot de passe est perdu, il n'est plus possible de mettre à jour les apps installées. Il faut donc une copie des deux ailleurs que sur ce Mac.
+
+Empreinte SHA-256 du certificat, à comparer avec `apksigner verify --print-certs` :
+`0c871a1e04e18c7dad8f402731d61b1ce89cb32f7583db2d73e79ef8181b9ce8`
+
+La version 0.1.0 est signée avec la clé de développement : il faut la désinstaller avant d'installer une version suivante.
 
 ## Synchronisation future
 
