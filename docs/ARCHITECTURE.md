@@ -180,7 +180,7 @@ La version 0.1.0 est signée avec la clé de développement : il faut la désins
 
 ## Installation sur iPhone
 
-iOS n'installe que des apps signées avec un compte Apple. `npm run build:ipa` construit un `.ipa` sans signature : le télécharger sur un iPhone ne suffit pas.
+iOS n'installe que des apps signées avec un compte Apple. `npm run build:ipa` construit un `.ipa` sans signature : le télécharger sur un iPhone ne suffit pas. Les étapes pour l'installer sont dans le [guide d'installation](INSTALLATION.md#sur-iphone).
 
 - **Avec un compte Apple gratuit** : un outil comme AltStore ou Sideloadly signe le fichier et l'installe depuis un ordinateur. La signature expire après 7 jours, puis se renouvelle de la même façon.
 - **Depuis Xcode** : ouvrir `ios/SELAH.xcworkspace`, choisir son équipe pour les cibles `SELAH` et `ExpoWidgetsTarget`, puis lancer sur l'iPhone branché. Même durée de 7 jours avec un compte gratuit.

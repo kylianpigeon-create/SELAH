@@ -10,6 +10,10 @@ Sans compte, sans serveur et sans accès au réseau : sur Android, la version pu
 
 `data/verses.txt` contient les versets que l'app peut afficher, choisis parce qu'ils se comprennent seuls. Le reste de la Bible est embarqué et sert à « Lire autour ».
 
+## Installer l'app
+
+Le [guide d'installation](docs/INSTALLATION.md) explique les étapes sur Android et sur iPhone.
+
 ## Lancer le projet
 
 Il faut Node 24 ou plus, Android Studio pour Android, Xcode et CocoaPods pour iOS, et un émulateur ou un téléphone. Le widget ne fonctionne pas dans Expo Go : l'app se lance donc en version de développement.
@@ -29,6 +33,7 @@ npm run android   # ou : npm run ios
 
 ## Documentation
 
+- [Guide d'installation](docs/INSTALLATION.md)
 - [Vision produit et technique](docs/VISION.md)
 - [Architecture technique](docs/ARCHITECTURE.md)
 - [Modèle de données](docs/DATA_MODEL.md)
