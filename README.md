@@ -1,58 +1,41 @@
 # SELAH
 
-Application mobile open source pour lire la Bible un verset à la fois, sans connaissance préalable. On l'ouvre, on lit le verset du jour, et un bouton en tire un autre au hasard. L'onglet Découvrir ouvre un chapitre entier, où l'on touche un verset pour le partager en image.
+**La Bible, un verset à la fois.**
 
-**État** : premières versions Android et iPhone. La sélection de versets (`data/verses.txt`) est encore en cours de relecture.
+Ouvre SELAH et lis le verset du jour. Envie d'en lire un autre ? Touche le bouton. Pas besoin de connaître la Bible, de créer un compte ou d'avoir Internet.
 
-Sans compte, sans serveur et sans accès au réseau : sur Android, la version publiée ne demande pas la permission Internet.
+## Télécharger
 
-## Versets proposés
+| Ton téléphone | Télécharger | Comment l'installer |
+|---|---|---|
+| **Android** | [**SELAH pour Android**](https://github.com/kylianpigeon-create/SELAH/releases/download/v0.1.1/SELAH-0.1.1.apk) | [Guide Android](docs/INSTALLATION.md#sur-android), quelques minutes |
+| **iPhone** | [**SELAH pour iPhone**](https://github.com/kylianpigeon-create/SELAH/releases/download/v0.1.1/SELAH-0.1.1.ipa) | [Guide iPhone](docs/INSTALLATION.md#sur-iphone), avec un ordinateur |
 
-`data/verses.txt` contient les versets que l'app peut afficher, choisis parce qu'ils se comprennent seuls. Le reste de la Bible est embarqué et sert à « Lire autour ».
+## Ce que tu peux faire
 
-## Installer l'app
+- **Lire** le verset du jour, en tirer un autre au hasard et voir le passage qui l'entoure.
+- **Découvrir** les 66 livres de la Bible, chapitre par chapitre.
+- **Partager** un verset en image.
+- **Garder** tes versets préférés.
+- **Retrouver le verset du jour** dans un widget ou, sur Android, sur l'écran de verrouillage.
+- **Recevoir un rappel** par jour, si tu le veux.
 
-Le [guide d'installation](docs/INSTALLATION.md) explique les étapes sur Android et sur iPhone.
+L'app existe en français et en anglais, avec trois traductions : Louis Segond 1910, Néo-Crampon Libre et World English Bible (en anglais).
 
-## Lancer le projet
+## Tes données
 
-Il faut Node 24 ou plus, Android Studio pour Android, Xcode et CocoaPods pour iOS, et un émulateur ou un téléphone. Le widget ne fonctionne pas dans Expo Go : l'app se lance donc en version de développement.
+SELAH est gratuite, sans publicité et sans compte. Tes favoris et tes réglages restent sur ton téléphone.
 
-```bash
-npm install
-npm run build:content
-npm run android   # ou : npm run ios
-```
+## Un problème, une idée ?
 
-| Commande | Effet |
-|---|---|
-| `npm run build:content` | Génère la base des textes à partir de `data/` |
-| `npm run typecheck`, `npm test` | Vérifie les types, le domaine et les données |
-| `npm run build:apk` | Construit un APK de test dans `dist/` |
-| `npm run build:ipa` | Construit un fichier pour iPhone dans `dist/`, à signer au moment de l'installer ([explications](docs/ARCHITECTURE.md#installation-sur-iphone)) |
+[Écris-nous ici](https://github.com/kylianpigeon-create/SELAH/issues/new). Il faut un compte GitHub gratuit, et ton message sera public.
 
-## Documentation
+## Textes et licences
 
-- [Guide d'installation](docs/INSTALLATION.md)
-- [Vision du produit](docs/VISION.md)
-- [Architecture technique](docs/ARCHITECTURE.md)
-- [Modèle de données](docs/DATA_MODEL.md)
+- **Louis Segond 1910** et **World English Bible** : domaine public.
+- **Néo-Crampon Libre** : © 2022 Fraternité de Tibériade, [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/). SELAH en retire les notes, les intertitres et les ajouts grecs, et corrige quelques espaces.
+- Ces textes viennent de [eBible.org](https://ebible.org).
+- **Code** : [licence MIT](LICENSE). Polices Inter et Lora : SIL OFL 1.1. Icônes Lucide : ISC. Animations inspirées de [Transitions.dev](https://transitions.dev), de Jakub Antalik.
+- **Nom, logo et visuels de SELAH** : © Kylian Pigeon, tous droits réservés.
 
-## Contribuer
-
-Le [guide de contribution](CONTRIBUTING.md) explique comment signaler un bug, modifier le code ou proposer un verset. Pour une faille, voir [SECURITY.md](SECURITY.md).
-
-## Licences et sources
-
-| Élément | Licence |
-|---|---|
-| Code | [MIT](LICENSE) |
-| Louis Segond 1910, World English Bible | Domaine public, par [eBible.org](https://ebible.org) |
-| Néo-Crampon Libre | © 2022 Fraternité de Tibériade, [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/), par eBible.org |
-| Polices Inter et Lora | SIL Open Font License 1.1 |
-| Icônes Lucide | ISC |
-| Nom, logo et visuels de SELAH (`assets/brand/`) | © Kylian Pigeon, tous droits réservés |
-
-SELAH retire de la Néo-Crampon les notes, les intertitres et les ajouts grecs. Ce texte garde sa licence, quelle que soit celle du code.
-
-Les animations s'inspirent de [Transitions.dev](https://transitions.dev), de Jakub Antalik.
+Tu développes ? Tout est dans le [guide de contribution](CONTRIBUTING.md).

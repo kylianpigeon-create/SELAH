@@ -36,6 +36,6 @@ Une mise en page de livre, calme, avec beaucoup d'espace : Lora pour le texte bi
 
 ## La suite possible
 
-- Relire et enrichir la sélection de versets.
+- Enrichir la sélection de versets.
 - Ajouter des traductions dont la licence le permet.
 - Une synchronisation facultative entre appareils, sans toucher au fonctionnement local.
